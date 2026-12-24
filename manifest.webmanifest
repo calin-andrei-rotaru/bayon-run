@@ -1,0 +1,16 @@
+{
+ "name": "Bayon Run",
+ "short_name": "Bayon Run",
+ "start_url": "./",
+ "display": "fullscreen",
+ "orientation": "landscape",
+ "background_color": "#0b0720",
+ "theme_color": "#0b0720",
+ "icons": [
+  {
+   "src": "assets/icon.png",
+   "sizes": "224x224",
+   "type": "image/png"
+  }
+ ]
+}

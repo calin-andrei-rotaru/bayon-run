@@ -117,7 +117,7 @@ export class Renderer{
     // speed and ability: bottom left, or beside the clock when touch buttons own the bottom corners
     const kmh=G.speed/MAX*293|0,x=T?84:12,y=T?20:H-24;this.text(String(kmh).padStart(3,' '),x,y,G.boost>0?'#ffb030':'#fff',2);this.text('KM/H',x+46,y+7,'#7cd8ff');
     if(G.opt.manual){this.text(G.gear?'HIGH':'LOW',x+80,y+7,G.gear?'#ffe860':'#40e080');this.bar(x,y-6,72,3,G.rev||0,['#40e080','#a0f060','#ffe860','#ff4848'])}
-    if(A&&G.mode!=='done'){const bx=T?12:24,by=T?47:H-(G.opt.manual?44:36);if(!T)this.text('X',12,by-1,on||rdy&&f?'#fff':rdy?A.c:'#9ab0e0');this.bar(bx,by,60,5,G.power,on&&f?['#fff']:[A.c])}
+    if(A&&!T&&G.mode!=='done'){const bx=24,by=H-(G.opt.manual?44:36);this.text('X',12,by-1,on||rdy&&f?'#fff':rdy?A.c:'#9ab0e0');this.bar(bx,by,60,5,G.power,on&&f?['#fff']:[A.c])}
     if(!T)this.text(this.zone.n,W-10,H-16,'#fff',1,2);
     if(G.drift){const v=Math.min(1,G.charge/2.1);this.bar(W/2-48,H-10,96,5,v,['#fff','#7cc8ff','#7cc8ff','#ffb030','#ffb030','#ff50d0'])}
     // fork sign, clear of the road and of the course map

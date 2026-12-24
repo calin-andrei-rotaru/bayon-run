@@ -20,6 +20,8 @@ It runs in any modern browser, on desktop or phone. There is nothing to install 
 | Shift gear (manual only) | Left Shift or E | Y | |
 | Pause / sound / scanlines | P / M / C | Start | ♪ |
 
+On a phone, hold it sideways. The left thumb slides between the steering arrows, the right thumb has DRIFT, BRAKE and POWER, and the car accelerates by itself. Tap or swipe in the menus.
+
 **Drifting:** hold a direction and Space above about 125 km/h. Steer into the slide to widen it, or against it to straighten up. The spray turns blue, orange, then pink; let go to turn that charge into a turbo. Drifts only charge properly in bends that go your way. Blue ice has very little grip.
 
 ## The cars

@@ -16,25 +16,50 @@ const pause=()=>{if(mode==='race'){mode='pause';snd.stop()}else if(mode==='pause
 const sound=()=>{snd.start();snd.mute();$('#snd').classList.toggle('off',!snd.on);store.set('mute',!snd.on)};
 function begin(){G=new Game(A.all,A.cars[carI],{manual});R.setZone(STAGES[0][0],1);R.parts=[];R.pops=[];mode='race';t=0;newBest=false;fire=[];Object.keys(inp).forEach(k=>inp[k]=0)}
 function newDemo(){demo=new Game(A.all,A.cars[carI],{infinite:true});demo.mode='race';demo.speed=9000;demo.pos=12000;demo.lastSeg=66;demo.spawnAll();want=Math.random()<.5?-1:1;R.setZone(STAGES[0][0],1);R.pops=[];0}
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=KEYS[e.code];if(k){inp[k]=1;e.preventDefault()}if(e.repeat)return;
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=KEYS[e.code];if(k||e.code==='Enter')setTouch(false);if(k){inp[k]=1;e.preventDefault()}if(e.repeat)return;
   if(e.code==='Enter'||(e.code==='Space'&&mode!=='race')){if(document.activeElement===$('#snd'))return;ok();e.preventDefault()}
   else if(k==='left')nav(-1);else if(k==='right')nav(1);else if(e.code==='KeyP'||e.code==='Escape')pause();else if(e.code==='KeyM')sound();else if(e.code==='KeyC')$('#crt').classList.toggle('off');else if(e.code==='KeyX'||e.code==='KeyF')inp.power=1;else if(e.code==='KeyH')snd.sfx('honk');
   else if(e.code==='KeyG'&&mode!=='race'){manual=!manual;store.set('manual',manual)}else if(e.code==='ShiftLeft'||e.code==='KeyE')inp.shift=1;else if(e.code==='KeyR'&&mode==='pause')begin(),snd.play(song);
-  else if(e.code==='KeyQ'&&mode==='pause'){mode='title';t=0;newDemo()}});
+  else if(e.code==='KeyQ'&&mode==='pause')quit()});
 addEventListener('keyup',e=>{const k=KEYS[e.code];if(k)inp[k]=0});
-addEventListener('blur',()=>{for(const k in inp)inp[k]=0;if(mode==='race')pause()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='race')pause()});
-cv.addEventListener('pointerdown',e=>{cv.focus();if(e.pointerType!=='mouse'){touch=true;$('#touch').hidden=false}const x=(e.clientX-cv.getBoundingClientRect().left)/cv.clientWidth;if((mode==='radio'||mode==='car')&&(x<.3||x>.7)){snd.start();nav(x<.5?-1:1)}else if(mode!=='race')ok()});
+addEventListener('blur',()=>{release();if(mode==='race')pause()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='race')pause()});
+// menus act when the finger lifts: phones only allow sound and full screen from that point. A swipe turns the page
+const setTouch=v=>{if(touch===v)return;touch=v;$('#touch').hidden=!v;document.body.classList.toggle('touch',v);if(!v)release()};
+const release=()=>{for(const k in inp)inp[k]=0;thumbs.clear();document.querySelectorAll('#touch .on').forEach(b=>b.classList.remove('on'))};
+const big=()=>{if(!touch||document.fullscreenElement||!screen.orientation?.lock)return;try{document.documentElement.requestFullscreen?.({navigationUI:'hidden'})?.then(()=>screen.orientation.lock('landscape')).catch(()=>{})}catch{}};
+const quit=()=>{mode='title';t=0;newDemo()},PAUSE=[['CONTINUE',()=>ok()],['RESTART',()=>{snd.start();begin();snd.play(song)}],['QUIT',quit]];
+const cab=$('#cab'),thumbs=new Map();let tap=null;
+cab.addEventListener('pointerdown',e=>{cv.focus();if(e.pointerType!=='mouse')setTouch(true);tap={id:e.pointerId,x:e.clientX,y:e.clientY,mode}});
+cab.addEventListener('pointercancel',()=>tap=null);
+cab.addEventListener('pointerup',e=>{const d=tap;if(!d||d.id!==e.pointerId)return;tap=null;if(d.mode!==mode||mode==='race')return;snd.start();
+  const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height*H,dx=e.clientX-d.x,menu=mode==='radio'||mode==='car';
+  if(menu&&Math.abs(dx)>36&&Math.abs(dx)>Math.abs(e.clientY-d.y))nav(dx<0?1:-1);else if(menu&&(x<.3||x>.7))nav(x<.5?-1:1);
+  else if(mode==='pause'&&touch){const i=Math.floor((y-62)/56);if(x>.2&&x<.8&&PAUSE[i])PAUSE[i][1]()}
+  else{big();ok()}});
+for(const n of['touchend','click'])addEventListener(n,()=>{if(touch)snd.start()},{passive:true});
 $('#snd').onclick=e=>{sound();e.currentTarget.blur()};
-$('#pw').addEventListener('click',()=>{if(mode==='race')inp.power=1});
-for(const b of document.querySelectorAll('#touch button:not(#pw)')){const k=b.dataset.k,s=v=>e=>{e.preventDefault();inp[k]=v;b.classList.toggle('on',!!v);if(v&&mode!=='race'){if(k==='left')nav(-1);else if(k==='right')nav(1);else ok()}};b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);s(1)(e)};b.onpointerup=b.onpointercancel=s(0);b.oncontextmenu=e=>e.preventDefault()}
-if(matchMedia('(pointer:coarse)').matches){touch=true;$('#touch').hidden=false}
+// steering: whichever side of the middle the newest thumb is on, so it can slide across without lifting
+const st=$('#steer'),steer=()=>{const r=st.firstElementChild.getBoundingClientRect(),x=[...thumbs.values()].at(-1),d=x==null?0:x<r.left+r.width/2?-1:1;inp.left=+(d<0);inp.right=+(d>0);for(const i of st.querySelectorAll('i'))i.classList.toggle('on',!!inp[i.dataset.k])};
+const grab=(b,e)=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}};
+st.addEventListener('pointerdown',e=>{grab(st,e);thumbs.set(e.pointerId,e.clientX);steer()});
+st.addEventListener('pointermove',e=>{if(thumbs.has(e.pointerId)){thumbs.set(e.pointerId,e.clientX);steer()}});
+for(const n of['pointerup','pointercancel','lostpointercapture'])st.addEventListener(n,e=>{if(thumbs.delete(e.pointerId))steer()});
+for(const b of document.querySelectorAll('#acts button')){const k=b.dataset.k,off=()=>{if(k!=='power')inp[k]=0;b.classList.remove('on')};b.addEventListener('pointerdown',e=>{grab(b,e);if(mode==='race'){inp[k]=1;b.classList.add('on')}});for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,off)}
+$('#pz').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();pause()});
+$('#touch').addEventListener('touchstart',e=>e.preventDefault(),{passive:false}); // no zoom, and no swipe-back from the screen edge
+addEventListener('contextmenu',e=>{if(touch)e.preventDefault()});
+const buzz=n=>{if(touch)try{navigator.vibrate?.(n)}catch{}};
+if(matchMedia('(pointer:coarse)').matches)setTouch(true);
+// show only the controls that do something right now
+let ui='';function controls(){const r=mode==='race',k=[touch,mode].join();if(k!==ui){ui=k;$('#touch').classList.toggle('off',!r);$('#pz').hidden=!(touch&&r);$('#turn').hidden=!(touch&&!r);document.body.classList.toggle('driving',r);if(!r)release()}
+  if(touch&&r){const w=$('#pw'),p=(G.act>0?1:Math.min(1,G.power)).toFixed(2);if(w.dataset.p!==p){w.dataset.p=p;w.style.setProperty('--p',p)}w.classList.toggle('rdy',G.power>=1||G.act>0)}}
 let padWas={};function pad(){const p=[...(navigator.getGamepads?.()||[])].find(Boolean);if(!p)return null;const b=i=>p.buttons[i]?.value>.3,e=(k,v)=>{const r=v&&!padWas[k];padWas[k]=v;return r},ax=p.axes[0]||0;
   if(e('ok',b(0)&&mode!=='race')||e('st',b(9)))mode==='race'||mode==='pause'?pause():ok();const l=b(14)||ax<-.5,r=b(15)||ax>.5;if(e('l',l))nav(-1);if(e('r',r))nav(1);if(e('sh',b(3)))inp.shift=1;if(e('pw',b(4)))inp.power=1;return{left:b(14),right:b(15),axis:Math.abs(ax)>.15?ax:0,gas:b(7)||b(0),brake:b(6)||b(1),drift:b(5)||b(2)}}
 function events(g,quiet){for(const[n,d]of g.ev){if(!quiet)snd.sfx(n,d);
     if(n==='choose'){R.setZone(d);if(!quiet)R.pop(d.n,'#fff',2,1.6,3)}
     else if(n==='checkpoint'){R.setZone(g.stage);if(!quiet)R.pop('CHECKPOINT  +'+d+' S','#ffe860',2,1.6,3)}
     else if(n==='landmark'){if(!quiet)R.pop(LANDMARKS[d][0],'#fff',1,1.6,0)}
-    else if(n==='crash'||n==='bump')R.shake=n==='bump'?.35:1;
+    else if(n==='crash'||n==='bump'){R.shake=n==='bump'?.35:1;if(!quiet)buzz(n==='bump'?30:140)}
     if(quiet)continue;
     if(n==='go')R.pop('DAI-I BICE!','#40e080',3,.9,4);else if(n==='beep')R.pop(['','1','2','3'][Math.min(3,Math.ceil(g.cd))],'#ff5050',4,.8,4);
     else if(n==='tier')R.pop(['','DERAPAJ!','SUPER DERAPAJ!','MEGA '+(g.car.short||'DERAPAJ')+'!'][d],['','#7cc8ff','#ffb030','#ff50d0'][d],1,.9,1);
@@ -50,18 +75,20 @@ function radio(){const g=R.g;panel(70,84,340,124);R.text('SELECT MUSIC','240',96
   // car stereo with a cassette
   g.fillStyle='#2a2450';g.fillRect(96,112,288,52);g.fillStyle='#0c1838';g.fillRect(100,116,280,28);R.text(SONGS[song],240,123,'#50ffb0',2,1,'#06281c');for(let i=0;i<28;i++){const h=2+Math.abs(Math.sin(t*7+i*.9+song)*Math.sin(t*3.1+i*.37))*14|0;g.fillStyle=h>12?'#ff5050':h>8?'#ffe860':'#40e080';g.fillRect(101+i*10,161-h,8,h)}
   R.text('<',82,130,'#fff',2);R.text('>',386,130,'#fff',2);R.text(`${song+1}/3`,240,172,'#9ab0e0',1,1);if((t*2.4|0)&1)R.text(touch?'TAP TO DRIVE':'ENTER TO DRIVE',240,188,'#fff',1,1)}
-function frame(dt){if(touch)$('#touch').style.visibility=mode==='car'?'hidden':'';t+=dt;const pi=pad(),I={...inp};if(pi)for(const k in pi)I[k]=pi[k]||I[k];if(touch&&mode==='race')I.gas=inp.brake?0:1;
+function frame(dt){controls();t+=dt;const pi=pad(),I={...inp};if(pi)for(const k in pi)I[k]=pi[k]||I[k];if(touch&&mode==='race')I.gas=inp.brake?0:1;
   if(mode==='race'||mode==='pause'||mode==='end'){
     if(mode!=='pause'){acc+=dt;while(acc>=1/60){G.step(1/60,I);I.shift=inp.shift=I.power=inp.power=0;acc-=1/60}events(G)}
     R.touch=touch;R.brk=I.brake&&mode==='race';R.world(G,mode==='pause'?0:dt);if(G.mode==='done')fireworks(dt);R.hud(G,dt,Math.max(best,0));
     if(mode==='race'&&G.outT>3.2){mode='end';t=0;const s=G.score|0;if(s>best){best=s;store.set('best',s);newBest=true}}
-    if(mode==='pause'){panel(130,88,220,76);R.text('PAUSED',240,100,'#ffe860',2,1);R.text(touch?'TAP TO CONTINUE':'ENTER CONTINUE',240,126,'#fff',1,1);if(!touch)R.text('R RESTART   Q QUIT',240,142,'#9ab0e0',1,1)}
+    if(mode==='pause'){if(touch){panel(110,26,260,208);R.text('PAUSED',240,38,'#ffe860',2,1);PAUSE.forEach(([n],i)=>{R.g.fillStyle=i?'#2a2450':'#1c5fa8';R.g.fillRect(122,62+i*56,236,48);R.text(n,240,79+i*56,'#fff',2,1)})}
+      else{panel(130,88,220,76);R.text('PAUSED',240,100,'#ffe860',2,1);R.text('ENTER CONTINUE',240,126,'#fff',1,1);R.text('R RESTART   Q QUIT',240,142,'#9ab0e0',1,1)}}
     if(mode==='end')ending();
     snd.engine(G,mode!=='pause'&&mode!=='end')
   }else{acc+=dt;while(acc>=1/60){demo.step(1/60,demo.bot(want));acc-=1/60}events(demo,true);if(demo.outT>4)newDemo();R.brk=0;R.world(demo,dt);snd.engine(null,false);
     if(mode==='title'){R.g.fillStyle='rgba(20,10,48,.18)';R.g.fillRect(0,0,W,H);R.logo(240,22+Math.sin(t*2)*2);R.text('IAȘI  1986 / 2021',240,122,'#fff',1,1);
       if((t*2|0)&1||t<.6)R.text(touch?'TAP TO START':'PRESS ENTER',240,142,'#ffe860',2,1);
       if(!touch){R.g.fillStyle='rgba(20,10,48,.72)';R.g.fillRect(0,236,W,34);R.text('ARROWS DRIVE   SPACE DRIFT   X ABILITY   P PAUSE   M SOUND',240,241,'#fff',1,1);R.text('G GEARS: '+(manual?'MANUAL, SHIFT TO CHANGE':'AUTOMATIC'),240,255,'#7cd8ff',1,1)}
+      else{R.g.fillStyle='rgba(20,10,48,.72)';R.g.fillRect(0,236,W,34);R.text('LEFT THUMB STEERS   RIGHT THUMB DRIFTS',240,241,'#fff',1,1);R.text('THE CAR ACCELERATES BY ITSELF',240,255,'#7cd8ff',1,1)}
       if(best)R.text('TOP '+best,240,8,'#ff90d0',1,1)}
     else if(mode==='car')garage()
     else radio()}}

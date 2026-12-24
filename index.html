@@ -3,8 +3,10 @@
 <title>Bayon Run: a snowy arcade drive through Iași</title>
 <meta name="description" content="An 80s-style arcade racer. Drift a very round Hyundai Bayon through a snowbound Iași, past the Palace of Culture and a dozen other landmarks.">
 <meta property="og:title" content="Bayon Run"><meta property="og:description" content="Drift a very round Bayon through a snowbound Iași. Plays in your browser."><meta property="og:image" content="https://calin-andrei-rotaru.github.io/bayon-run/assets/screenshot.png">
+<link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bayon Run"><meta name="theme-color" content="#0b0720"><link rel="apple-touch-icon" href="assets/icon.png">
 <link rel="icon" href="assets/icon.png"><link rel="stylesheet" href="style.css"></head>
-<body><main id="cab"><canvas id="game" width="480" height="270" tabindex="0" aria-label="Bayon Run game. Arrow keys steer, up accelerates, down brakes, space drifts, enter starts."></canvas><div id="crt" aria-hidden="true"></div></main>
-<div id="touch" hidden><div class="pad"><button data-k="left" aria-label="Steer left">◀</button><button data-k="right" aria-label="Steer right">▶</button></div><div class="pad"><button id="pw" aria-label="Special ability">POWER</button><button data-k="brake" aria-label="Brake" class="b">BRAKE</button><button data-k="drift" aria-label="Drift" class="d">DRIFT</button></div></div>
+<body><main id="cab"><canvas id="game" width="480" height="270" tabindex="0" aria-label="Bayon Run game. Arrow keys steer, up accelerates, down brakes, space drifts, enter starts."></canvas><div id="crt" aria-hidden="true"></div><div id="ov"><button id="pz" aria-label="Pause" hidden>II</button></div></main>
+<div id="touch" hidden><div id="steer"><div class="pad"><i data-k="left">◀</i><i data-k="right">▶</i></div></div><div id="acts"><button id="pw" data-k="power" aria-label="Special ability"><b></b><span>POWER</span></button><button data-k="brake" aria-label="Brake" class="b">BRAKE</button><button data-k="drift" aria-label="Drift" class="d">DRIFT</button></div></div>
+<p id="turn" hidden>Turn your phone sideways for a bigger picture</p>
 <button id="snd" aria-label="Toggle sound">♪</button>
 <noscript>Bayon Run needs JavaScript to run.</noscript><script type="module" src="js/main.js"></script></body></html>
