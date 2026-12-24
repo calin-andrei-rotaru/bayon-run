@@ -4,7 +4,7 @@ An 80s-style arcade racer set in a snowbound Iași, Romania. Pick one of six chi
 
 ![Bayon Run](assets/screenshot.png)
 
-**[Play it now](https://calin-andrei-rotaru.github.io/bayon-run/)**
+**[Play it now](https://bayon-run.vercel.app/)**
 
 It runs in any modern browser, on desktop or phone. There is nothing to install and no build step.
 
