@@ -4,6 +4,8 @@ An 80s-style arcade racer set in a snowbound Iași, Romania. You drive a chibi 2
 
 ![Bayon Run](assets/screenshot.png)
 
+**[Play it now](https://calin-andrei-rotaru.github.io/bayon-run/)**
+
 It runs in any modern browser, on desktop or phone. There is nothing to install and no build step.
 
 ## Controls
