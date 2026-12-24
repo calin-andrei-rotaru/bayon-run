@@ -1,4 +1,4 @@
-import {SEG,ROAD,MAX,PLAYER_Z,ABILITIES,THEMES,STAGES,LANDMARKS,sizeOf,TRAFFIC} from './data.js';
+import {SEG,ROAD,MAX,PLAYER_Z,ABILITIES,THEMES,STAGES,sizeOf,TRAFFIC} from './data.js';
 import {roadOff} from './track.js';
 export const W=480,H=270;const F=240,CAM=585,HZ=125,DRAW=300,VIEW=DRAW*SEG;
 const hex=h=>[0,2,4].map(i=>parseInt(h.substr(i,2),16)),mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),css=c=>`rgb(${c.map(v=>v|0).join()})`;
@@ -37,7 +37,8 @@ export class Renderer{
   // ---- text
   font(c){if(this.fonts[c])return this.fonts[c];const f=this.A.img.font,[o,x]=mk(f.width,f.height);x.drawImage(f,0,0);x.globalCompositeOperation='source-in';x.fillStyle=c;x.fillRect(0,0,f.width,f.height);return this.fonts[c]=o}
   text(s,x,y,c='#fff',k=1,al=0,sh='#140a30'){s=String(s).toUpperCase();const w=s.length*7*k;x=Math.round(x-(al===1?w/2:al===2?w:0));y=Math.round(y);const put=(f,dx,dy)=>{for(let i=0;i<s.length;i++){let q=s.charCodeAt(i)-32;if(q>58)q=59+'ĂÂÎȘȚ'.indexOf(s[i]);if(q>0)this.g.drawImage(f,q*8,0,7,10,x+i*7*k+dx,y-2*k+dy,7*k,10*k)}};if(sh){const f=this.font(sh);for(const[a,b]of k>1?[[-1,0],[1,0],[0,-1],[0,1],[k,k]]:[[1,1],[1,0],[0,1]])put(f,a,b)}put(this.font(c),0,0)}
-  pop(s,c='#ffe860',k=2,d=1.1,y=96){this.pops=this.pops.filter(p=>p.y!==y);this.pops.push({s,c,k,d,t:0,y})}
+  // one message at a time, always in the strip of sky above the road. pr: a weaker message never replaces a stronger one
+  pop(s,c='#ffe860',k=1,d=1.1,pr=1){const o=this.pops[0];if(o&&o.pr>pr)return;this.pops=[{s,c,k,d,t:0,pr}]}
   // ---- one frame of the world
   world(G,dt,demo){const g=this.g;this.t+=dt;
     if(this.fade<1){const a=this.fade;this.fade=Math.min(1,this.fade+dt/2);this.pal(this.prev,this.th,this.fade);if((a*4|0)!==(this.fade*4|0))this.retint(Math.ceil(this.fade*4)/4)}
@@ -108,19 +109,20 @@ export class Renderer{
     this.parts=this.parts.filter(p=>(p.t-=dt)>0);for(const p of this.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=330*dt;g.fillStyle=p.c;const r=Math.max(1,p.r*p.t*1.9)|0;g.fillRect(p.x|0,p.y|0,r,r)}}
   weather(G,dt,sp,hz){const g=this.g,T=THEMES[this.th],n=Math.min(this.flakes.length,210*T.snow|0),c=G.seg(G.pos+PLAYER_Z).curve;g.fillStyle='#fff';for(let i=0;i<n;i++){const f=this.flakes[i];f.z-=dt*(.5+sp*8);f.y+=dt*.8;f.x+=dt*(Math.sin(this.t+i)*.3-c*sp*.35+(T.snow>1?1.2:0));if(f.z<.35||f.y>2.4){f.z=f.z<.35?8:f.z;f.x=(Math.random()-.5)*(2+f.z*2);f.y=f.y>2.4?-1.8:Math.random()*4-2}const X=W/2+f.x*F/f.z*.6,Y=hz+f.y*F/f.z*.4;if(X>0&&X<W&&Y>0&&Y<H){const r=f.z<1.6?3:f.z<4?2:1;g.fillRect(X|0,Y|0,r,r+(sp>.7&&f.z<2?1:0))}}}
   bar(x,y,w,h,v,cols){const g=this.g;g.fillStyle='#140a30';g.fillRect(x-1,y-1,w+2,h+2);const n=w/4|0;for(let i=0;i<n;i++){g.fillStyle=i/n<v?cols[Math.min(cols.length-1,i/n*cols.length|0)]:'#3a3460';g.fillRect(x+i*4,y,3,h)}}
-  hud(G,dt,best){const t=Math.ceil(G.time),lo=G.time<10&&G.mode==='race';
+  hud(G,dt,best){const g=this.g,t=Math.ceil(G.time),lo=G.time<10&&G.mode==='race',T=this.touch,A=G.ab,on=G.act>0,rdy=G.power>=1,f=(this.t*5|0)&1;
     this.text('TIME',10,8,'#ffe860');if(!lo||(this.t*6|0)&1)this.text(String(t).padStart(2,'0'),10,20,lo?'#ff5050':'#fff',3);
-    this.text('SCORE',W/2,8,'#7cd8ff',1,1);this.text(String(G.score|0).padStart(8,'0'),W/2,19,'#fff',1,1);if(best)this.text('TOP '+String(best).padStart(8,'0'),W/2,30,'#ff90d0',1,1);
-    const m=G.total/60|0,s=(G.total%60);this.text('TRIP',W-10,8,'#ffe860',1,2);this.text(`${m}'${s.toFixed(1).padStart(4,'0')}`,W-10,19,'#fff',1,2);
+    const rec=best&&G.score>best;this.text(rec?'NEW RECORD':'SCORE',W/2,8,rec?'#ff90d0':'#7cd8ff',1,1);this.text(String(G.score|0),W/2,19,'#fff',1,1);
     // route pyramid, like the course map
-    for(let l=0;l<5;l++)for(let k=0;k<=l;k++){const x=W-54+l*10,y=46+(k-l/2)*8;this.g.fillStyle='#140a30';this.g.fillRect(x-1,y-1,8,7);const on=G.path[l]===k;this.g.fillStyle=l===G.l&&on&&(this.t*4|0)&1?'#fff':on?'#ffe860':'#5a6cb8';this.g.fillRect(x,y,6,5)}
-    const kmh=G.speed/MAX*293|0,T=this.touch,vy=T?52:H-34,sy=T?92:H-26;   // touch buttons own the bottom corners
-    this.text(String(kmh).padStart(3,' '),12,vy,G.boost>0?'#ffb030':'#fff',2);this.text('KM/H',58,vy+8,'#7cd8ff');this.bar(12,vy+22,96,6,G.rev||0,['#40e080','#40e080','#a0f060','#ffe860','#ff9030','#ff4848']);this.text(G.gear?'HIGH':'LOW',90,vy+8,G.gear?'#ffe860':'#40e080');
-    this.text('STAGE '+G.path.length,W-10,sy,'#7cd8ff',1,2);this.text(this.zone.n,W-10,sy+12,'#fff',1,2);
-    if(G.ab&&G.mode!=='done'){const A=G.ab,on=G.act>0,rdy=G.power>=1,f=(this.t*5|0)&1,py=T?88:218;this.text(rdy&&!T?'X '+A.n:A.n,12,py,on||rdy&&f?'#fff':rdy?A.c:'#9ab0e0');this.bar(12,py+10,96,4,G.power,on&&f?['#fff']:[A.c])}
+    for(let l=0;l<5;l++)for(let k=0;k<=l;k++){const x=W-54+l*10,y=28+(k-l/2)*8;g.fillStyle='#140a30';g.fillRect(x-1,y-1,8,7);const here=G.path[l]===k;g.fillStyle=l===G.l&&here&&(this.t*4|0)&1?'#fff':here?'#ffe860':'#5a6cb8';g.fillRect(x,y,6,5)}
+    // speed and ability: bottom left, or beside the clock when touch buttons own the bottom corners
+    const kmh=G.speed/MAX*293|0,x=T?84:12,y=T?20:H-24;this.text(String(kmh).padStart(3,' '),x,y,G.boost>0?'#ffb030':'#fff',2);this.text('KM/H',x+46,y+7,'#7cd8ff');
+    if(G.opt.manual){this.text(G.gear?'HIGH':'LOW',x+80,y+7,G.gear?'#ffe860':'#40e080');this.bar(x,y-6,72,3,G.rev||0,['#40e080','#a0f060','#ffe860','#ff4848'])}
+    if(A&&G.mode!=='done'){const bx=T?12:24,by=T?47:H-(G.opt.manual?44:36);if(!T)this.text('X',12,by-1,on||rdy&&f?'#fff':rdy?A.c:'#9ab0e0');this.bar(bx,by,60,5,G.power,on&&f?['#fff']:[A.c])}
+    if(!T)this.text(this.zone.n,W-10,H-16,'#fff',1,2);
     if(G.drift){const v=Math.min(1,G.charge/2.1);this.bar(W/2-48,H-10,96,5,v,['#fff','#7cc8ff','#7cc8ff','#ffb030','#ffb030','#ff50d0'])}
-    const sg=G.seg(G.pos+PLAYER_Z+7000);let low=0;if(sg.f>=0&&!sg.ch&&G.l<4){const a=STAGES[G.l+1],b=(this.t*5|0)&1,w=Math.sign(G.x);const Y=T?112:56;low=Y+62;const L=a[G.k],Q=a[G.k+1],pic=(z,x)=>{const m=this.A.m.backdrop[z.bg+'_s'];this.g.drawImage(this.A.img.backdrop,m[0],m[1],m[2],m[3],x-m[2]/2|0,Y+39-m[3],m[2],m[3])};this.g.fillStyle='rgba(12,40,90,.9)';this.g.fillRect(24,Y,432,54);this.g.fillStyle=w<0?'#2c6cc0':'#143060';this.g.fillRect(24,Y,215,54);this.g.fillStyle=w>0?'#2c6cc0':'#143060';this.g.fillRect(241,Y,215,54);this.g.fillStyle='#fff';this.g.fillRect(24,Y,432,1);this.g.fillRect(24,Y+53,432,1);pic(L,131);pic(Q,349);this.text((b&&w<0?'<< ':'< ')+L.n,131,Y+43,w<0?'#ffe860':'#9ab0e0',1,1);this.text(Q.n+(b&&w>0?' >>':' >'),349,Y+43,w>0?'#ffe860':'#9ab0e0',1,1)}
-    if(this.lm){this.lm.t+=dt;const q=this.lm.t,o=q<.3?1-q/.3:q>3.4?(q-3.4)/.3:0;if(q>3.7)this.lm=null;else{const[a,c]=LANDMARKS[this.lm.n],w=Math.max(a.length,c.length)*7+20,x=-o*(w+12),ly=T?150:178;this.g.fillStyle='rgba(20,10,48,.82)';this.g.fillRect(x+8,ly,w,28);this.g.fillStyle='#d8202c';this.g.fillRect(x+8,ly,4,28);this.text(a,x+18,ly+5,'#ffe860');this.text(c,x+18,ly+17,'#fff')}}
-    this.pops=this.pops.filter(p=>(p.t+=dt)<p.d);for(const p of this.pops){const k=p.t<.08?p.k+1:p.k;if(p.t<p.d-.3||(this.t*20|0)&1)this.text(p.s,W/2,Math.max(low,p.y)-(p.t<.08?4:0),p.c,k,1)}}
+    // fork sign, clear of the road and of the course map
+    const sg=G.seg(G.pos+PLAYER_Z+7000);let sign=false;if(sg.f>=0&&!sg.ch&&G.l<4&&G.mode==='race'){sign=true;const Y=56,a=STAGES[G.l+1],w=Math.sign(G.x),side=(z,X,me,s)=>{g.fillStyle=me?'#2c6cc0':'rgba(16,36,84,.85)';g.fillRect(X,Y,177,52);const m=this.A.m.backdrop[z.bg+'_s'];g.drawImage(this.A.img.backdrop,m[0],m[1],m[2],m[3],X+88-m[2]/2|0,Y+37-m[3],m[2],m[3]);this.text(s,X+88,Y+41,me?'#ffe860':'#9ab0e0',1,1)};
+      side(a[G.k],62,w<0,'< '+a[G.k].n);side(a[G.k+1],241,w>0,a[G.k+1].n+' >')}
+    this.pops=this.pops.filter(p=>(p.t+=dt)<p.d);const p=this.pops[0];if(p&&(p.t<p.d-.25||(this.t*20|0)&1)){const k=sign?1:p.k,w=p.s.length*7*k+10,y=k>2?64:41;if(k<3){g.fillStyle='rgba(20,10,48,.6)';g.fillRect(W/2-w/2|0,y-3,w,7*k+7)}this.text(p.s,W/2,y,p.c,k,1)}}
   logo(x,y,k=1){const l=this.A.img.logo;this.g.drawImage(l,Math.round(x-l.width*k/2),Math.round(y),l.width*k,l.height*k)}
 }
