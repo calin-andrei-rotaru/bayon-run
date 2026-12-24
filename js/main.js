@@ -14,8 +14,8 @@ const ok=()=>{snd.start();
 const nav=d=>{if(mode==='radio'){song=(song+d+SONGS.length)%SONGS.length;store.set('song',song);snd.play(song);snd.sfx('move')}else if(mode==='car'){carI=(carI+d+A.cars.length)%A.cars.length;R.setCar(A.cars[carI].id);snd.sfx('move')}};
 const pause=()=>{if(mode==='race'){mode='pause';snd.stop()}else if(mode==='pause'){mode='race';snd.play(song)}};
 const sound=()=>{snd.start();snd.mute();$('#snd').classList.toggle('off',!snd.on);store.set('mute',!snd.on)};
-function begin(){G=new Game(A.all,A.cars[carI],{manual});R.theme('azur',1);R.bg=0;R.parts=[];R.pops=[];R.lm=null;mode='race';t=0;newBest=false;fire=[];Object.keys(inp).forEach(k=>inp[k]=0)}
-function newDemo(){demo=new Game(A.all,A.cars[carI],{infinite:true});demo.mode='race';demo.speed=9000;demo.pos=12000;demo.lastSeg=66;demo.spawnAll();want=Math.random()<.5?-1:1;R.theme('azur',1);R.bg=0;R.pops=[];R.lm=null}
+function begin(){G=new Game(A.all,A.cars[carI],{manual});R.setZone(STAGES[0][0],1);R.parts=[];R.pops=[];R.lm=null;mode='race';t=0;newBest=false;fire=[];Object.keys(inp).forEach(k=>inp[k]=0)}
+function newDemo(){demo=new Game(A.all,A.cars[carI],{infinite:true});demo.mode='race';demo.speed=9000;demo.pos=12000;demo.lastSeg=66;demo.spawnAll();want=Math.random()<.5?-1:1;R.setZone(STAGES[0][0],1);R.pops=[];R.lm=null}
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=KEYS[e.code];if(k){inp[k]=1;e.preventDefault()}if(e.repeat)return;
   if(e.code==='Enter'||(e.code==='Space'&&mode!=='race')){if(document.activeElement===$('#snd'))return;ok();e.preventDefault()}
   else if(k==='left')nav(-1);else if(k==='right')nav(1);else if(e.code==='KeyP'||e.code==='Escape')pause();else if(e.code==='KeyM')sound();else if(e.code==='KeyC')$('#crt').classList.toggle('off');else if(e.code==='KeyH')snd.sfx('honk');
@@ -30,8 +30,8 @@ if(matchMedia('(pointer:coarse)').matches){touch=true;$('#touch').hidden=false}
 let padWas={};function pad(){const p=[...(navigator.getGamepads?.()||[])].find(Boolean);if(!p)return null;const b=i=>p.buttons[i]?.value>.3,e=(k,v)=>{const r=v&&!padWas[k];padWas[k]=v;return r},ax=p.axes[0]||0;
   if(e('ok',b(0)&&mode!=='race')||e('st',b(9)))mode==='race'||mode==='pause'?pause():ok();const l=b(14)||ax<-.5,r=b(15)||ax>.5;if(e('l',l))nav(-1);if(e('r',r))nav(1);if(e('sh',b(3)))inp.shift=1;return{left:b(14),right:b(15),axis:Math.abs(ax)>.15?ax:0,gas:b(7)||b(0),brake:b(6)||b(1),drift:b(5)||b(2)}}
 function events(g,quiet){for(const[n,d]of g.ev){if(!quiet)snd.sfx(n,d);
-    if(n==='choose')R.pop(d,'#fff',2,1.6,96);
-    else if(n==='checkpoint'){R.theme(g.stage.th);if(!quiet){R.pop('CHECKPOINT!','#ffe860',3,2.4,70);R.pop('EXTENDED TIME +'+d,'#7cd8ff',1,2.4,100)}}
+    if(n==='choose'){R.setZone(d);R.lm={n:d.bg,t:0};if(!quiet)R.pop(d.n,'#fff',2,1.8,43)}
+    else if(n==='checkpoint'){R.setZone(g.stage);if(!quiet){R.pop('CHECKPOINT!','#ffe860',3,2.4,43);R.pop('EXTENDED TIME +'+d,'#7cd8ff',1,2.4,68)}}
     else if(n==='landmark')R.lm={n:d,t:0};
     else if(n==='crash'||n==='bump')R.shake=n==='bump'?.35:1;
     if(quiet)continue;

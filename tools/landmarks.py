@@ -174,4 +174,95 @@ def tei():
     s.rect(c-64,196,c+64,199,'c8d4e4'); 
     for x in range(c-64,c+65,9): s.rect(x,190,x+2,210,DARK)
     s.rect(c-30,172,c+30,192,'184878 2868a0',.7); s.ctext('TEIUL LUI',c,174,'ffffff'); s.ctext('EMINESCU',c,184,'ffe070'); return s.out()
-ALL=dict(palace=palace,cathedral=cathedral,trei=trei,theatre=theatre,university=university,obelisk=obelisk,golia=golia,traian=traian,gara=gara,cetatuia=cetatuia,bojdeuca=bojdeuca,stefan=stefan,cuza=cuza,tei=tei)
+BRICK='4c241c 80402c b0644c d89478 f0c0a4'; RED='70101c a81820 e03030 ff6850'; ICE='4c78a8 78a8d0 a8d4ec e0f8ff'
+def blit(s,o,x,y):
+    """paste canvas o into s with its top-left at x,y"""
+    h=min(o.h,s.h-y); w=min(o.w,s.w-x); m=o.a[:h,:w]
+    for a,b in ((s.c,o.c),(s.g,o.g),(s.gcol,o.gcol)): a[y:y+h,x:x+w][m]=b[:h,:w][m]
+    s.a[y:y+h,x:x+w]|=m; s.ns[y:y+h,x:x+w]|=m
+def mall():
+    W=340;s=S(W,142);b=140;c=150; WH='6c7890 a8b4c8 d8e0ea f4f8fc ffffff'; GL='0c1424 14243c 1e3a5c 34608c 5c94bc'
+    s.rect(4,74,92,b,WH,.8,.6); s.rect(208,64,W-4,b,WH,.85,.55); s.rect(208,64,W-4,72,DARK,.7,.5); s.row(8,88,104,5,10,34,frame=None)
+    for i,(t,k) in enumerate((('CINEMA','5c1048 902068'),('CAFE','0c4030 187050'),('MODA','101830 1c2850'),('SPORT','702408 c05018'))):
+        x=216+(i%2)*60; y=76+(i//2)*16; s.rect(x,y,x+54,y+13,k,.8); s.ctext(t,x+27,y+3,'ffffff')
+    s.row(212,W-8,112,6,14,26,frame=None)
+    s.poly([(74,b),(94,34),(214,34),(234,b)],WH,1,.72)                       # leaning white portal
+    for y in range(40,b,5):
+        for x in range(76+(y//5%2)*3,234,6):
+            if (x-74)>(b-y)*.19 and (234-x)>(b-y)*.19: s.fill(s.R(x,y,x+1,y+2)&s.a,'a8b4c8')
+    s.poly([(98,b),(110,50),(198,50),(210,b)],GL,.95,.35); m=s.P([(98,b),(110,50),(198,50),(210,b)]); s.g|=m&(s.Y>104); s.gcol[m]=(255,214,130)
+    for x in range(110,210,13): s.fill(s.R(x,50,x+1,b)&m,'5c94bc')
+    for y in (62,84,104): s.fill(s.R(90,y,220,y+1)&m,'5c94bc')
+    gold=np.zeros_like(s.a)
+    for d in (-1,1): gold|=s.P([(c+4+d*1,72),(c+4+d*9,56),(c+4+d*13,56),(c+4+d*6,72),(c+4+d*13,86),(c+4+d*9,86)])
+    s.fill(gold,'ffd040'); s.g|=gold; s.gcol[gold]=(255,214,90)
+    old=s.a.copy(); keep=s.c.copy(); s.ctext('MOLDOVA',154,91,'ffd040',bold=True); t=(s.c!=keep).any(-1); s.g|=t; s.gcol[t]=(255,220,110)
+    s.rect(140,114,168,b,'fff0c0 ffe090',.9); s.rect(153,114,155,b,'14243c'); return fin(s,4,21)
+def podu():
+    W=350;s=S(W,176);b=174
+    for x0,x1,t in ((14,84,30),(262,334,18),(96,150,62)):
+        s.rect(x0,t,x1,120,'5c5868 8c8898 b8b4c0 dcd8dc f0ece8',.85,.55)
+        for k,y in enumerate(range(t+6,112,13)): s.row(x0,x1,y,(x1-x0)//13,7,7,frame=None); s.rect(x0,y+9,x1,y+10,'8c8898')
+    s.rect(0,146,W,b,ICE,.75,.45)
+    for i in range(60): s.rect((i*67)%W,150+(i*13)%22,(i*67)%W+9,151+(i*13)%22,'e0f8ff')
+    for x in (60,170,280): s.rect(x,132,x+18,168,STONE,.9,.35); s.ledge(x-3,x+21,130,STONE)
+    s.rect(0,118,W,132,STONE,.85,.6); s.rect(0,129,W,132,'4c4440')
+    # tram 13 crossing
+    s.rect(120,72,238,114,'6c0c14 a01820 cc2c2c ec5444',.9,.6); s.rect(120,72,238,94,'d4b470 f0dca0 fff4cc',.8,.5); s.row(124,234,78,9,9,13,frame=None); s.rect(120,69,238,73,'ffffff'); s.rect(160,60,200,62,'1c2430'); s.line(172,69,180,60,'1c2430'); s.ctext('13',228,98,'ffe070'); [s.ell(x,115,6,5,DARK) for x in (140,156,204,220)]
+    s.rect(0,58,W,59,'303c4c')
+    # the red railings that named the place
+    s.rect(0,102,W,106,RED,1,.7); s.rect(0,114,W,119,RED,.8,.5)
+    for x in range(0,W,7): s.rect(x,102,x+2,119,RED,.9,.6)
+    for x in range(20,W,62): s.rect(x-3,96,x+4,122,RED,1,.5); s.rect(x,52,x+2,98,DARK,.9,.3); s.ell(x+1,50,5,5,'ffe8a0 fffce0'); m=((s.X-x-1)**2+(s.Y-50)**2<20); s.g|=m; s.gcol[m]=(255,230,150)
+    s.rect(140,132,210,145,'0c2050 143878',.8); s.ctext('PODU ROȘ',175,135,'ffffff'); return fin(s,3,22)
+def galata():
+    W=250;s=S(W,200);b=198; WH='5c6480 98a0b4 d0ccc8 f0e8dc fffcf0'
+    s.rect(50,104,204,b-14,WH,.98,.45); s.ell(204,150,16,48,WH); s.poly([(40,106),(62,74),(192,74),(222,106)],DARK,.9,.25); s.ledge(50,204,122,WH)
+    for x in range(56,200,10): s.win(x,128,5,10,arch=1,frame='b0644c',glass='b8a890 dccfb0')
+    for x in (76,116,156): s.win(x,146,9,28,arch=2)
+    s.win(178,146,14,38,arch=1,glass='201008 402010 683818')
+    for cx,y,w in ((98,36,40),(150,46,36)):
+        s.rect(cx-w//2-4,y+26,cx+w//2+4,y+42,BRICK,.95,.4); s.rect(cx-w//2,y,cx+w//2,y+27,BRICK,1,.3); s.row(cx-w//2,cx+w//2,y+6,4,4,17,arch=1,frame='f0c0a4'); s.poly([(cx-w/2-4,y),(cx-2,y-24),(cx+2,y-24),(cx+w/2+4,y)],DARK,.95,.15); cross(s,cx,y-23)
+    s.rect(0,b-30,W,b,STONE,.8,.45); s.poly([(0,b-30),(4,b-36),(W-4,b-36),(W,b-30)],BRICK,.8,.4); s.win(18,b-24,18,24,arch=1,glass='100c14 201820'); return fin(s,5,23)
+def botanica():
+    W=330;s=S(W,150);b=148; CR='7c7058 b0a078 d8c898 f0e4bc fffae0'; GL='2c5870 4c88a0 78b8c4 b0e4e0 e8fffc'
+    s.rect(112,86,W-4,b,CR,.9,.6); s.ledge(108,W-2,84,CR); s.row(116,W-8,92,15,10,16); s.ledge(112,W-4,114,CR); s.row(116,W-8,122,15,10,18)
+    for x in range(114,W-6,14): s.rect(x,88,x+2,b,CR,1,.8)
+    s.rect(196,120,240,b,CR,1,.8); s.win(204,126,28,22,frame=None)
+    s.rect(10,46,122,b,GL,1,.25); s.ell(66,47,56,30,GL,top=True); s.g|=s.R(10,30,122,b)&s.a; s.gcol[s.g&(s.X<122)&(s.X>=10)]=(150,235,170)
+    m=s.R(8,14,124,b)&s.a&(s.X<112)
+    for k in range(9): x=int(66+56*np.sin((k-4)*np.pi/9)); s.fill(s.R(x,46,x+1,b),'f0ffff'); s.line(66,18,x,46,'f0ffff')
+    for y in range(46,b,17): s.rect(10,y,122,y+1,'f0ffff')
+    for x,h in ((28,50),(48,70),(70,58),(92,74),(108,44)):   # palms steaming up the glass
+        s.rect(x,b-h,x+2,b,'184c38')
+        for d in (-1,1): s.line(x,b-h,x+d*10,b-h+7,'2c8c4c',2); s.line(x,b-h,x+d*7,b-h-5,'48b060',2)
+    s.rect(4,b-6,W-2,b,STONE,.8,.5); return fin(s,4,24)
+def breazu():
+    from scenery import fir_s
+    W=300;s=S(W,186);b=184; LOG='381c10 683820 985c34 c88c54 e8b880'
+    for x,h,k in ((0,180,1),(214,176,2),(48,150,3),(176,156,4)): blit(s,fir_s(int(h*.52),h,k+40,.6),x,b-h)
+    s.rect(82,118,214,b,LOG,.95,.5)
+    for y in range(122,b,7): s.rect(82,y,214,y+1,'381c10')
+    s.poly([(66,122),(112,70),(186,70),(232,122)],'401c14 703020 a04838 c86c50',.9,.35); s.rect(180,54,194,86,STONE,.9,.4); s.win(96,136,22,20); s.win(178,136,22,20); s.rect(136,132,160,b,'281008 502810',.8,.4); s.poly([(126,118),(148,94),(170,118)],LOG,.95,.6); s.win(142,104,12,12)
+    s.rect(114,120,182,130,'0c5038 209060',.8); s.ctext('CABANA',148,122,'ffe860'); return fin(s,7,25)
+def ciric():
+    from scenery import fir_s
+    W=330;s=S(W,130);b=128; WD='381c10 683820 985c34 c88c54 e8b880'
+    for i,x in enumerate(range(0,W-30,34)): h=54+(i*17)%28; blit(s,fir_s(int(h*.5),h,i+60,.5),x,88-h)
+    s.rect(0,84,W,b,ICE,.95,.45)
+    for i in range(70): s.rect((i*71)%W,87+(i*11)%38,(i*71)%W+10,88+(i*11)%38,'ffffff')
+    for x in (112,150,188,214): s.rect(x,86,x+4,112,WD,.8,.4)
+    s.rect(100,84,230,90,WD,.9,.6); s.rect(122,50,206,84,WD,.95,.5); s.row(126,202,58,4,12,16); s.poly([(110,54),(134,26),(194,26),(218,54)],RED,.95,.45); s.rect(162,14,164,28,'c8d4e4'); s.rect(164,14,178,22,'f0c018')
+    s.poly([(36,104),(44,114),(84,114),(94,104)],'184878 2868a0 5898cc',.8,.5); s.poly([(236,100),(244,110),(280,110),(290,100)],'a01420 d8202c',.8,.5)
+    for x,k in ((104,'d8202c'),(258,'1858d0'),(28,'f0c018')): s.ell(x,92,3,3,'e8a884'); s.rect(x-3,95,x+4,106,k); s.line(x,105,x-6,113,'101830',2); s.line(x,105,x+6,112,'101830',2); s.line(x-3,97,x-9,93,k,2)
+    return fin(s,3,26)
+def plopi():
+    from scenery import tree
+    W=330;s=S(W,206);b=204; SN='90a8d8 b8ccf0 e0ecff ffffff'
+    s.ell(165,b+18,190,74,SN)
+    for r in range(5):
+        y=150+r*12
+        for x in range(8+r*4,W-6,12): s.rect(x,y,x+1,y+8,'604840'); s.rect(x-4,y+2,x+6,y+3,'8c7060')
+    for i,x in enumerate((0,40,84,128,172,216,258)): blit(s,tree(70,176+(i*7)%16,60,7,7,.13,i+70),x,14+(i*5)%12)
+    s.rect(204,162,300,b,'6c6048 a89870 d4c898 f0e8c4',.95,.6); s.poly([(194,164),(214,138),(290,138),(310,164)],BRICK,.9,.35); s.win(214,172,14,14); s.win(276,172,14,14); s.win(240,172,24,32,arch=1,glass='281008 502810'); s.ctext('CRAMA',252,163,'70101c'); s.ns[:150]=1; return fin(s,4,27)
+ALL=dict(palace=palace,cathedral=cathedral,trei=trei,theatre=theatre,university=university,obelisk=obelisk,golia=golia,traian=traian,gara=gara,cetatuia=cetatuia,bojdeuca=bojdeuca,stefan=stefan,cuza=cuza,tei=tei,mall=mall,podu=podu,galata=galata,botanica=botanica,breazu=breazu,ciric=ciric,plopi=plopi)

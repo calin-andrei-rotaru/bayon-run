@@ -67,7 +67,7 @@ export class Game{
     }
     this.lastSeg=Math.max(this.lastSeg,n);
   }
-  commit(g){const side=this.x<0?-1:1;this.choice=side;this.t.commit(side);this.x-=side*g.f;this.view=side*2*FORK_K*40*ROAD;const k=this.k+(side>0?1:0);this.path.push(k);this.nextK=k;this.nextFrom=this.t.s.length;this.t.stage(this.l+1,k);this.emit('choose',STAGES[this.l+1][k].n);this.forkSign=null}
+  commit(g){const side=this.x<0?-1:1;this.choice=side;const nk=this.k+(side>0?1:0);this.t.commit(side,STAGES[this.l+1][nk]);this.x-=side*g.f;this.view=side*2*FORK_K*40*ROAD;const k=this.k+(side>0?1:0);this.path.push(k);this.nextK=k;this.nextFrom=this.t.s.length;this.t.stage(this.l+1,k);this.emit('choose',STAGES[this.l+1][k]);this.forkSign=null}
   checkpoint(){this.splits.push(this.stageT);this.stageT=0;this.l++;this.k=this.nextK;if(this.mode==='over'){this.mode='race';this.outT=0}const add=[0,52,54,55,56][this.l];this.time+=add;this.score+=20000;this.emit('checkpoint',add);while(this.cars.length<this.density())this.cars.push(this.mk(50000+this.rand()*9000));this.cars.length=Math.min(this.cars.length,this.density())}
   traffic(dt){for(let i=0;i<this.cars.length;i++){const c=this.cars[i];c.z+=c.sp*(this.mode==='count'?0:1)*dt;c.x+=(c.tx-c.x)*dt*.9;c.hit=Math.max(0,c.hit-dt);
       if(this.rand()<dt*.12&&c.kind!=='tram'&&c.kind!=='sleigh')c.tx=((this.rand()*3|0)-1)*.62;

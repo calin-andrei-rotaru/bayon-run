@@ -23,7 +23,7 @@ export class Track{
     this.sec(20,30,20,0,-this.y*.25|0,st);const to=this.s.length,N=to-from;
     // --- scenery
     const busy=st.lm.map(([n,sd,p])=>[from+p*N|0,sd,n]);const free=(i,sd)=>!busy.some(b=>b[1]===sd&&i>b[0]-64&&i<b[0]+30);
-    for(const[i,sd,n]of busy){this.side(i,n,sd,n==='palace'?1.1:.45);this.s[Math.max(from,i-95)].info=n;for(const d of[-50,-34,-18])this.side(i+d,'lamp',sd,.16)}
+    for(const[i,sd,n]of busy){this.side(i,n,sd,n==='palace'?1.1:.45);if(n!==st.bg||i>from+600)this.s[Math.max(from,i-95)].info=n;for(const d of[-50,-34,-18])this.side(i+d,'lamp',sd,.16)}
     for(let i=from+(l?16:26),q=0;i<to;i+=13,q++)for(const sd of[-1,1]){if(!free(i,sd)||r()<.12)continue;if(this.s[i].river===sd){if(q%3===0)this.side(i,'lamp',sd,.14);continue}const n=st.near[r()*st.near.length|0];this.side(i,n,sd,.18+r()*.5)}
     for(let i=from+40;i<to;i+=st.far[0].startsWith('bloc')?46:58)for(const sd of[-1,1]){if(!free(i,sd)||this.s[i].river===sd)continue;this.side(i+(r()*14|0),st.far[r()*st.far.length|0],sd,1.0+r()*.5)}
     for(let i=from+90;i<to-60;i+=170+r()*120|0){const sd=r()<.5?-1:1;if(free(i,sd)&&this.s[i].river!==sd)this.side(i,BOARDS[r()*BOARDS.length|0],sd,.2)}
@@ -45,7 +45,10 @@ export class Track{
     this.put(a+FORK_WIDE+FORK_HOLD+58,'left',-.0);
   }
   // Player picked a side: that road becomes the straight reference, the other one peels away.
-  commit(side){const a=this.forkAt+FORK_WIDE+FORK_HOLD;for(let i=this.forkAt;i<a+FORK_OUT;i++){const g=this.s[i];g.ch=side;if(i>=a)g.curve+=side*2*FORK_K*ROAD;if(g.sp&&i>=a)for(const p of g.sp)p.x-=side*g.f}}
+  commit(side,st){const a=this.forkAt+FORK_WIDE+FORK_HOLD;for(let i=this.forkAt;i<a+FORK_OUT;i++){const g=this.s[i];g.ch=side;if(i>=a)g.curve+=side*2*FORK_K*ROAD;if(g.sp&&i>=a)for(const p of g.sp)p.x-=side*g.f}
+    // the chosen zone starts here, not at the checkpoint
+    for(let i=a+100;i<a+FORK_OUT;i++){const g=this.s[i];if(g.sp)for(const p of g.sp)if(p.n!=='pile')p.n=st.near[(i/15|0)%st.near.length]}
+    for(let i=a+170;i<a+FORK_OUT-20;i+=48)this.side(i,st.far[(i/48|0)%st.far.length],side,1.1)}
 }
 // centre of the road on a given side, in half-road units
 export const roadOff=(g,side)=>g.f<0?0:g.ch?(side===g.ch?0:side*2*g.f):side*g.f;

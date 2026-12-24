@@ -23,7 +23,7 @@ It runs in any modern browser, on desktop or phone. There is nothing to install 
 
 ## The route
 
-There are 15 stages in a branching pyramid. Every stage ends in a fork, so there are 16 routes and five endings. Landmarks you pass include the Palace of Culture, the Metropolitan Cathedral, Trei Ierarhi, the National Theatre, Cuza University, the Obelisk of Lions, Golia Tower, Hotel Traian, the railway station, Cetățuia Monastery, Creangă's cottage and Eminescu's linden tree.
+There are 15 stages in a branching pyramid. Every stage ends in a fork, so there are 16 routes and five endings. Every zone has its own landmark on the horizon, its own skyline and its own light, and they change as soon as you pick a road: Podu Roș has the red-railed bridge, Gara Mare the railway station, Nicolina the Galata Monastery, and Mall Moldova is one of the five finishes. The rest are the Palace of Culture, the Metropolitan Cathedral, Hotel Traian, Golia Tower, Cuza University, Creangă's cottage, Cetățuia Monastery, the Botanical Garden, Breazu forest, Lake Ciric and Eminescu's poplars.
 
 ## Run it locally
 

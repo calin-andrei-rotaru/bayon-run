@@ -9,16 +9,16 @@ const nearest=(a,v)=>{let b=0;a.forEach((q,i)=>{if(Math.abs(q-v)<Math.abs(a[b]-v
 export async function load(prog){
   const img=u=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>j(new Error('Could not load '+u));i.src='assets/'+u}),js=u=>fetch('assets/'+u).then(r=>r.json());
   const cars=await js('cars/index.json'),A={img:{},m:{},cars};
-  const names=['landmarks','scenery','traffic',...cars.map(c=>'cars/'+c.id)],jobs=[];
+  const names=['backdrop','landmarks','scenery','traffic',...cars.map(c=>'cars/'+c.id)],jobs=[];
   for(const n of names){jobs.push(img(n+'.png').then(i=>A.img[n]=i),img(n+'_glow.png').then(i=>A.img[n+'_glow']=i),js(n+'.json').then(j=>A.m[n]=j))}
-  for(const n of['hills','city','city_glow','clouds','palace_near','palace_near_glow','palace_far','palace_far_glow','logo','font'])jobs.push(img(n+'.png').then(i=>A.img[n]=i));
+  for(const n of['hills','city','city_glow','blocks','blocks_glow','woods','clouds','logo','font'])jobs.push(img(n+'.png').then(i=>A.img[n]=i));
   let d=0;jobs.forEach(p=>p.then(()=>prog&&prog(++d/jobs.length)));await Promise.all(jobs);A.all={...A.m.scenery,...A.m.landmarks};return A}
 export class Renderer{
   constructor(cv,A){cv.width=W;cv.height=H;this.g=cv.getContext('2d',{alpha:false});this.g.imageSmoothingEnabled=false;this.A=A;
     [this.rc,this.rx]=mk(W,H);this.id=this.rx.createImageData(W,H);this.px=new Uint32Array(this.id.data.buffer);
     this.noise=new Uint8Array(65536);let s=86;for(let i=0;i<65536;i++){s=Math.imul(s^s>>>13,1274126177)+i|0;this.noise[i]=(s>>>16)&255}
     for(let y=0;y<256;y++)for(let x=0;x<256;x++){const i=y*256+x;if(this.noise[i]>236)for(const j of[i+1,i+256,i+257])this.noise[j&65535]=Math.max(this.noise[j&65535],232)}
-    this.flakes=Array.from({length:460},()=>({x:(Math.random()-.5)*9,y:Math.random()*4-1.6,z:Math.random()*8+.5}));this.parts=[];this.pops=[];this.fonts={};this.lut=new Uint32Array(17*8);this.bg=0;this.t=0;this.shake=0;this.tints={};this.theme('azur',1)}
+    this.flakes=Array.from({length:460},()=>({x:(Math.random()-.5)*9,y:Math.random()*4-1.6,z:Math.random()*8+.5}));this.parts=[];this.pops=[];this.fonts={};this.lut=new Uint32Array(17*8);this.bg=0;this.t=0;this.shake=0;this.tints={};this.setZone(STAGES[0][0],1)}
   // ---- light moods
   theme(n,now){if(this.th===n&&!now)return;this.prev=now?null:this.th;this.th=n;this.fade=now?1:0;this.skyA=this.skyB||null;this.skyB=this.sky(THEMES[n]);if(now){this.pal(n,n,1);this.retint(1)}}
   pal(a,b,t){const A=THEMES[a],B=THEMES[b],m=k=>mix(hex(A[k]),hex(B[k]),t),hz=m('haze'),sA=m('snowA'),sB=m('snowB'),sh=m('shade'),rA=m('roadA'),rB=m('roadB'),L=(c,q,t)=>mix(c,q,t),wh=[255,255,255];this.haze=hz;
@@ -30,7 +30,9 @@ export class Renderer{
   retint(t){const T=THEMES[this.th],P=THEMES[this.prev||this.th],ti=mix(hex(P.tint),hex(T.tint),t),gl=P.glow+(T.glow-P.glow)*t,hz=mix(ti,hex(T.haze),.42);
     const go=(n,col,glow,h)=>{const s=this.A.img[n];if(!s)return;let o=this.tints[n];if(!o){o=this.tints[n]=mk(s.width,s.height)}const x=o[1];x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,s.width,s.height);x.drawImage(s,0,0);x.globalCompositeOperation='multiply';x.fillStyle=css(col);x.fillRect(0,0,s.width,s.height);if(h){x.globalCompositeOperation='source-over';x.globalAlpha=h;x.fillStyle=css(hex(T.haze));x.fillRect(0,0,s.width,s.height)}x.globalAlpha=1;x.globalCompositeOperation='destination-in';x.drawImage(s,0,0);
       const g=this.A.img[n+'_glow'];if(g&&glow>0){x.globalCompositeOperation='source-over';x.globalAlpha=glow;x.drawImage(g,0,0);x.globalAlpha=1}};
-    go('landmarks',ti,gl);go('scenery',ti,gl);go('traffic',ti,Math.max(gl,.0));go('cars/'+this.car,mix(ti,[255,255,255],.35),gl*.8);go('hills',ti,0,.22);go('city',ti,gl,.16);go('palace_near',ti,gl,.08);go('palace_far',ti,gl,.24);go('clouds',ti,0,.1)}
+    go('landmarks',ti,gl);go('scenery',ti,gl);go('traffic',ti,Math.max(gl,.0));go('cars/'+this.car,mix(ti,[255,255,255],.35),gl*.8);go('hills',ti,0,.22);for(const n of['city','blocks','woods'])go(n,ti,gl,.18);go('backdrop',ti,gl,.06);go('clouds',ti,0,.1)}
+  // a zone is a light mood, a skyline and one landmark on the horizon
+  setZone(st,now){if(this.zone===st&&!now)return;this.zoneWas=now?null:this.zone;this.zone=st;this.zf=now?1:0;if(now){this.bg=0;this.lx=0}this.theme(st.th,now)}
   setCar(id){if(this.car!==id){this.car=id;this.retint(1)}}
   // ---- text
   font(c){if(this.fonts[c])return this.fonts[c];const f=this.A.img.font,[o,x]=mk(f.width,f.height);x.drawImage(f,0,0);x.globalCompositeOperation='source-in';x.fillStyle=c;x.fillRect(0,0,f.width,f.height);return this.fonts[c]=o}
@@ -43,7 +45,7 @@ export class Renderer{
     const y0=ps.y+(nx.y-ps.y)*fr,ahead=G.seg(pos+PLAYER_Z+9000);const slope=(ahead.y-y0)/9000;this.pitch=(this.pitch||0)+((slope*150)-(this.pitch||0))*Math.min(1,dt*3);
     const hz=Math.round(HZ-Math.max(-26,Math.min(26,-this.pitch*-1*.45))),camY=y0+CAM,sp=G.speed/MAX;
     const shx=this.shake>0?(Math.random()-.5)*this.shake*9:0,shy=this.shake>0?(Math.random()-.5)*this.shake*7:(sp>.05&&G.off?Math.random()*2:0);this.shake=Math.max(0,this.shake-dt*2);
-    const camX=G.x*ROAD*.93+(G.phi*(G.drift||0))*1.6;this.bg+=ps.curve*sp*dt*22;
+    const camX=G.x*ROAD*.93+(G.phi*(G.drift||0))*1.6;this.bg+=ps.curve*sp*dt*22;this.lx=Math.max(-190,Math.min(190,(this.lx-ps.curve*sp*dt*17)*Math.exp(-dt*.22)));this.zf=Math.min(1,this.zf+dt/1.1);
     // project
     const P=this.P||(this.P=Array.from({length:DRAW+2},()=>({})));let x=-(G.view||0)*0,dx=G.view||0;let maxy=H;const n0=base+1;let vis=0;
     for(let i=0;i<=DRAW;i++){const s=S[n0+i];if(!s)break;vis=i;const z=Math.max(60,(n0+i)*SEG-pos);const p=P[i],k=F/z;const back=n0+i<ps.i;p.z=z;p.k=k;p.x=W/2+(x-camX)*k+shx;p.y=hz+(camY-s.y)*k+shy;p.w=ROAD*k;p.dx=dx;p.s=s;p.clip=H;if(!back){x+=dx;dx+=s.curve}}
@@ -64,12 +66,13 @@ export class Renderer{
     this.weather(G,dt,sp,hz);
     if(G.boost>0&&!demo){g.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<22;i++){const a=Math.random()*6.28,r=150+Math.random()*120;const X=W/2+Math.cos(a)*r*1.3,Y=hz+Math.sin(a)*r;for(let j=0;j<9;j++)g.fillRect(X+Math.cos(a)*j*3|0,Y+Math.sin(a)*j*2|0,2,1)}}
   }
-  sky_(G,hz,dt){const g=this.g,st=G.stage;g.fillStyle=css(this.haze);g.fillRect(0,0,W,H);const oy=hz-HZ-2;
+  sky_(G,hz,dt){const g=this.g;g.fillStyle=css(this.haze);g.fillRect(0,0,W,H);const oy=hz-HZ-2;
     if(this.fade<1&&this.skyA){g.drawImage(this.skyA,0,oy);g.globalAlpha=this.fade}g.drawImage(this.skyB,0,oy);if(oy>0){g.drawImage(this.skyB,0,0,W,1,0,0,W,oy)}g.globalAlpha=THEMES[this.th].clouds;
     const strip=(n,y,f,extra=0)=>{const c=this.tints[n][0],o=(((this.bg*f+extra)%1024)+1024)%1024|0;for(let x=-o;x<W;x+=1024)g.drawImage(c,x,y)};strip('clouds',hz-122,.35,this.t*3);g.globalAlpha=1;
-    strip('hills',hz-68,.6);const near=st.pal===2,c=this.tints[near?'palace_near':'palace_far'][0];
-    if(!near)strip('city',hz-74,1);
-    if(st.pal||G.l>2){let X=((240-this.bg+512)%1024+1024)%1024-512;if(near)strip('city',hz-70,1,300);g.drawImage(c,X-c.width/2|0,hz-c.height+3)}}
+    strip('hills',hz-68,.6);const t=this.zf,Z=this.zone,O=this.zoneWas,mark=(z,x,k)=>{const m=this.A.m.backdrop[z.bg];g.drawImage(this.tints.backdrop[0],m[0],m[1],m[2],m[3],x-m[2]/2|0,hz+3-m[3]*k|0,m[2],m[3])};
+    if(t<1&&O){g.globalAlpha=1-t;strip(O.sky,hz-74,1);g.globalAlpha=t}strip(Z.sky,hz-74,1);g.globalAlpha=1;
+    // the old landmark sinks behind the horizon first, then the new one rises dead ahead
+    if(t<.45&&O)mark(O,240+this.lxWas,1-t/.45);else{if(t<1)this.lx*=.5;const q=O?Math.min(1,(t-.45)/.5):1;mark(Z,240+this.lx,1-(1-q)**3)}if(t>=1||!O)this.lxWas=this.lx}
   row(y,cx,w,s,s2,t,z,pos){const L=this.lut,px=this.px,N=this.noise,inv=1/w,wz=z+pos,band=(wz/1100|0)&1,near=w>34,zn=((wz/26|0)&255)<<8,zn2=((wz/90|0)&255)<<8;let o=y*W;const fz=Math.min(6.9,Math.max(0,(z-9000)/(VIEW-9000))*9),by=(y&3)*4;
     const fk=s.f>=0;let rA=0,rB=0;if(fk){const l=(p,q)=>p+(q-p)*t,s3=s2.f<0?s:s2;rA=l(roadOff(s,-1),roadOff(s3,-1));rB=l(roadOff(s,1),roadOff(s3,1))}
     const lw=Math.max(.02,.62*inv),ew=Math.max(.032,1*inv),dash=wz%1500<620,ice=s.ice,ri=s.river,road=band?3:4,snow=band?0:1,sk=s.sk;
@@ -108,10 +111,10 @@ export class Renderer{
     for(let l=0;l<5;l++)for(let k=0;k<=l;k++){const x=W-54+l*10,y=46+(k-l/2)*8;this.g.fillStyle='#140a30';this.g.fillRect(x-1,y-1,8,7);const on=G.path[l]===k;this.g.fillStyle=l===G.l&&on&&(this.t*4|0)&1?'#fff':on?'#ffe860':'#5a6cb8';this.g.fillRect(x,y,6,5)}
     const kmh=G.speed/MAX*293|0,T=this.touch,vy=T?52:H-34,sy=T?92:H-26;   // touch buttons own the bottom corners
     this.text(String(kmh).padStart(3,' '),12,vy,G.boost>0?'#ffb030':'#fff',2);this.text('KM/H',58,vy+8,'#7cd8ff');this.bar(12,vy+22,96,6,G.rev||0,['#40e080','#40e080','#a0f060','#ffe860','#ff9030','#ff4848']);this.text(G.gear?'HIGH':'LOW',90,vy+8,G.gear?'#ffe860':'#40e080');
-    this.text('STAGE '+(G.l+1),W-10,sy,'#7cd8ff',1,2);this.text(G.stage.n,W-10,sy+12,'#fff',1,2);
+    this.text('STAGE '+G.path.length,W-10,sy,'#7cd8ff',1,2);this.text(this.zone.n,W-10,sy+12,'#fff',1,2);
     if(G.drift){const v=Math.min(1,G.charge/2.1);this.bar(W/2-48,H-10,96,5,v,['#fff','#7cc8ff','#7cc8ff','#ffb030','#ffb030','#ff50d0'])}
-    const sg=G.seg(G.pos+PLAYER_Z+7000);if(sg.f>=0&&!sg.ch&&G.l<4){const a=STAGES[G.l+1],b=(this.t*5|0)&1,w=Math.sign(G.x);this.g.fillStyle='rgba(12,40,90,.88)';this.g.fillRect(40,T?120:58,400,24);this.g.fillStyle='#fff';this.g.fillRect(40,T?120:58,400,1);this.g.fillRect(40,T?143:81,400,1);this.text((b&&w<0?'<< ':'<  ')+a[G.k].n,48,T?129:67,w<0?'#ffe860':'#9ab0e0');this.text(a[G.k+1].n+(b&&w>0?' >>':'  >'),432,T?129:67,w>0?'#ffe860':'#9ab0e0',1,2)}
+    const sg=G.seg(G.pos+PLAYER_Z+7000);let low=0;if(sg.f>=0&&!sg.ch&&G.l<4){const a=STAGES[G.l+1],b=(this.t*5|0)&1,w=Math.sign(G.x);const Y=T?112:56;low=Y+62;const L=a[G.k],Q=a[G.k+1],pic=(z,x)=>{const m=this.A.m.backdrop[z.bg+'_s'];this.g.drawImage(this.A.img.backdrop,m[0],m[1],m[2],m[3],x-m[2]/2|0,Y+39-m[3],m[2],m[3])};this.g.fillStyle='rgba(12,40,90,.9)';this.g.fillRect(24,Y,432,54);this.g.fillStyle=w<0?'#2c6cc0':'#143060';this.g.fillRect(24,Y,215,54);this.g.fillStyle=w>0?'#2c6cc0':'#143060';this.g.fillRect(241,Y,215,54);this.g.fillStyle='#fff';this.g.fillRect(24,Y,432,1);this.g.fillRect(24,Y+53,432,1);pic(L,131);pic(Q,349);this.text((b&&w<0?'<< ':'< ')+L.n,131,Y+43,w<0?'#ffe860':'#9ab0e0',1,1);this.text(Q.n+(b&&w>0?' >>':' >'),349,Y+43,w>0?'#ffe860':'#9ab0e0',1,1)}
     if(this.lm){this.lm.t+=dt;const q=this.lm.t,o=q<.3?1-q/.3:q>3.4?(q-3.4)/.3:0;if(q>3.7)this.lm=null;else{const[a,c]=LANDMARKS[this.lm.n],w=Math.max(a.length,c.length)*7+20,x=-o*(w+12),ly=T?150:184;this.g.fillStyle='rgba(20,10,48,.82)';this.g.fillRect(x+8,ly,w,28);this.g.fillStyle='#d8202c';this.g.fillRect(x+8,ly,4,28);this.text(a,x+18,ly+5,'#ffe860');this.text(c,x+18,ly+17,'#fff')}}
-    this.pops=this.pops.filter(p=>(p.t+=dt)<p.d);for(const p of this.pops){const k=p.t<.08?p.k+1:p.k;if(p.t<p.d-.3||(this.t*20|0)&1)this.text(p.s,W/2,p.y-(p.t<.08?4:0),p.c,k,1)}}
+    this.pops=this.pops.filter(p=>(p.t+=dt)<p.d);for(const p of this.pops){const k=p.t<.08?p.k+1:p.k;if(p.t<p.d-.3||(this.t*20|0)&1)this.text(p.s,W/2,Math.max(low,p.y)-(p.t<.08?4:0),p.c,k,1)}}
   logo(x,y,k=1){const l=this.A.img.logo;this.g.drawImage(l,Math.round(x-l.width*k/2),Math.round(y),l.width*k,l.height*k)}
 }

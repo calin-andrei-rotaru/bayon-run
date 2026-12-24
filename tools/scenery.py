@@ -11,12 +11,13 @@ def tree(w,h,ln,trunk=8,depth=6,spread=.5,seed=0):
         for i in range(n+1):
             q=i/n; k=max(.5,t*(1-.35*q)/2); px,py=x+(x2-x)*q,y+(y2-y)*q; y0,y1,x0,x1=[int(v) for v in(max(0,py-k),py+k+1,max(0,px-k),px+k+1)]
             if x1>=w or y0>=h: continue
-            tn=.75-.6*(s.X-x0)/max(1,x1-x0); s.fill(s.R(x0,y0,x1,y1),BARK,tn)
-            if d<depth and math.cos(a)**2>.12 and R.random()<.85: s.fill(s.R(x0,y0,x1,y0+1),'ffffff')
+            s.rect(x0,y0,x1,y1,BARK,.75,.15)
+            if d<depth and math.cos(a)**2>.12 and R.random()<.85: s.rect(x0,y0,x1,y0+1,'ffffff')
         if d>0:
             for _ in range(2 if d>2 else 3): br(x2,y2,a+(_*2-1 if d>2 else _-1)*spread*R.uniform(.55,1.2)+R.uniform(-.12,.12),l*R.uniform(.70,.92),t*.62,d-1)
     br(w/2,h,-math.pi/2,ln*.60,trunk,depth); return s
-def fir(w,h,seed,snowy=.55,lights=False):
+def fir_s(w,h,seed,snowy=.55): return fir(w,h,seed,snowy,raw=True)
+def fir(w,h,seed,snowy=.55,lights=False,raw=False):
     s=S(w,h);c=w/2;R=random.Random(seed); s.rect(int(c-w*.05),h-int(h*.1),int(c+w*.05)+1,h,BARK,.8,.2); n=max(4,h//17); 
     for i in range(n):
         q=(i+1)/n; y0=h*.92*(i/n)*.92; y1=y0+h*.92/n*1.75; hw=w/2*(.16+.84*q)
@@ -29,7 +30,7 @@ def fir(w,h,seed,snowy=.55,lights=False):
         for i in range(int(w*1.6)):
             y=R.uniform(.08,.86)*h; hw=w/2*y/h*.8; x=c+R.uniform(-hw,hw); col=R.choice(['ff4040','ffd040','40e0ff','ff70d0','70ff70']); m=s.R(int(x),int(y),int(x)+2,int(y)+2)&s.a; s.fill(m,col); s.g|=m; s.gcol[m]=hexrgb(col)
         m=np.abs(s.X-c)+np.abs(s.Y-5)*1.2<6; s.fill(m,'ffe060 fff8c0',.8); s.g|=m; s.gcol[m]=(255,230,110)
-    return s.outline().out()
+    return s if raw else s.outline().out()
 def lamp():
     s=S(46,150);c=23; s.rect(c-2,26,c+2,150,DARK,.95,.3); s.rect(c-5,136,c+5,150,DARK,.8,.3); s.rect(c-3,100,c+3,104,DARK,.9)
     s.line(5,34,41,34,'303c4c',2); s.line(8,34,c,44,'303c4c'); s.line(38,34,c,44,'303c4c'); 
@@ -132,6 +133,7 @@ def gantry(t,ramp,fg,w=430,h=126):
         cx=w//2+d*(s.tw(t,3,True)//2+24); s.rect(cx-6,30,cx+7,50,'101830 1c2850',.8); s.poly([(cx-7,30),(cx,16),(cx+7,30)],'d8202c'); s.ell(cx+.5,38,4,4,'fff8d8')
     for i in range(38): x=16+i*(w-34)//37; col=('ff4040','ffd040','40e0ff','ff70d0')[i%4]; y=62+int(3*math.sin(i*1.3)); m=s.R(x,y,x+3,y+3); s.fill(m,col); s.g|=m; s.gcol[m]=hexrgb(col)
     return fin(s,4,len(t))
+PARTS=('hills','city','blocks','woods','clouds')
 def strips():
     """tileable parallax layers, 1024 wide"""
     W=1024; X=np.arange(W); T=2*np.pi*X/W; o={}
@@ -162,6 +164,23 @@ def strips():
     s.snow(3,6); 
     for i in range(170): xx=R.randrange(W); k=R.randint(6,13); [s.fill(s.R(xx-j//3,75-k+j,xx+j//3+1,76-k+j),'243c5c 3c5c80',.6) for j in range(k)]; s.fill(s.R(xx,75-k,xx+1,77-k),'e8f2ff')
     o['city']=s.out((0,76))
+    s=S(W,76); R=random.Random(21); x=0            # concrete skyline: Podu Ros, Nicolina, the station side
+    while x<W-14:
+        w=min(R.choice((22,30,44,58)),W-x); w=W-x if W-x-w<16 else w; h=R.randint(30,64); wl=R.choice(['586080 8088a8 acb4cc','6c6070 9c8c9c c8b8c0','505c78 7888a4 a4b4c8']); s.rect(x,76-h,x+w-2,76,wl,.85,.45)
+        for yy in range(76-h+4,72,6):
+            for xx in range(x+3,x+w-5,5):
+                m=s.R(xx,yy,xx+3,yy+3); s.fill(m,'2c3c60')
+                if R.random()<.4: s.g|=m; s.gcol[m]=(255,206,120)
+        s.rect(x+w//2,76-h-5,x+w//2+1,76-h,'303c4c'); x+=w
+    o['blocks']=s.snow(2,8).out((0,76))
+    s=S(W,76); R=random.Random(33)                 # forest skyline: Breazu, Bucium, the lakes
+    for row,(lo,hi,rp) in enumerate(((34,62,'4c6c98 6888b0'),(20,44,'2c4c70 446890'))):
+        for i in range(230):
+            xx=int(i*W/230); k=int(lo+(hi-lo)*(.5+.35*math.sin(2*math.pi*xx*3/W+row)+.3*R.random()))
+            for j in range(k):
+                hw=(j%9)*.45+j*.13
+                for off in (-W,0,W): s.rect(math.ceil(xx+off-hw),75-k+j,int(xx+off+hw)+1,76-k+j,'dceaff' if j%9==0 and j>3 else rp,.65,.65)
+    o['woods']=s.out((0,76))
     s=S(W,90); R=random.Random(2)
     for i in range(16):
         cx=R.randrange(W); cy=R.randint(30,84); n=R.randint(4,9); bw=R.randint(8,22)

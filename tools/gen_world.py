@@ -11,8 +11,10 @@ if __name__=='__main__':
         im.save(f'assets/{k}.png'); g and g.save(f'assets/{k}_glow.png')
     import numpy as np
     from PIL import Image
-    for k,q in (('palace_near',.62),('palace_far',.34)):   # horizon versions, area-filtered then alpha-hardened
-        def small(im):
-            im=im.resize((int(im.width*q),int(im.height*q)),Image.LANCZOS); a=np.array(im); a[...,3]=np.where(a[...,3]>110,255,0); return Image.fromarray(a)
-        small(L['palace'][0]).save(f'assets/{k}.png'); small(L['palace'][1]).save(f'assets/{k}_glow.png')
+    def small(im,q):   # area-filtered, then alpha-hardened, so distant copies stay crisp
+        im=im.resize((max(1,round(im.width*q)),max(1,round(im.height*q))),Image.LANCZOS); a=np.array(im); a[...,3]=np.where(a[...,3]>110,255,0); return Image.fromarray(a)
+    B={}
+    for k,(im,g,_) in L.items():      # horizon version, plus a thumbnail for the fork sign
+        for suf,q in (('',min(.64,112/im.height,224/im.width)),('_s',min(34/im.height,70/im.width))): B[k+suf]=(small(im,q),small(g,q) if g else None,None)
+    print(pack(B,'assets/backdrop.png','assets/backdrop_glow.png',width=1024,trim=False).size)
     lo[0].save('assets/logo.png'); fo.save('assets/font.png')

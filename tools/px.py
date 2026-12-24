@@ -28,11 +28,20 @@ NOISE=np.random.default_rng(86).random((512,1024))
 class S:
     def __init__(s,w,h): s.w,s.h=w,h; s.c=np.zeros((h,w,3),np.uint8); s.a=np.zeros((h,w),bool); s.g=np.zeros((h,w),bool); s.ns=np.zeros((h,w),bool); s.Y,s.X=np.mgrid[0:h,0:w]; s.by=np.tile(BAYER,(h//4+1,w//4+1))[:h,:w]; s.gc='ffc860'; s.gcol=np.zeros((h,w,3),np.uint8)
     def fill(s,m,ramp,tone=.6,d=.9):
-        r=np.array([hexrgb(c) for c in ramp.split()]); lv=np.clip(np.floor(np.broadcast_to(tone,m.shape)*len(r)+s.by*d),0,len(r)-1).astype(int)
-        s.c[m]=r[lv][m]; s.a|=m; s.g&=~m
-    def R(s,x0,y0,x1,y1): return (s.X>=x0)&(s.X<x1)&(s.Y>=y0)&(s.Y<y1)
+        ys=np.flatnonzero(m.any(1))
+        if not len(ys): return
+        xs=np.flatnonzero(m[ys[0]:ys[-1]+1].any(0)); w=(slice(ys[0],ys[-1]+1),slice(xs[0],xs[-1]+1)); m=m[w]
+        s._put(w,m,ramp,tone[w] if isinstance(tone,np.ndarray) and tone.shape==s.a.shape else tone,d)
+    def _put(s,w,m,ramp,tone,d):
+        r=np.array([hexrgb(c) for c in ramp.split()]); lv=np.clip(np.floor(np.broadcast_to(tone,m.shape)*len(r)+s.by[w]*d),0,len(r)-1).astype(int)
+        s.c[w][m]=r[lv][m]; s.a[w]|=m; s.g[w]&=~m
+    def _win(s,x0,y0,x1,y1):
+        c=lambda v,hi:int(min(max(np.ceil(v),0),hi)); return slice(c(y0,s.h),c(y1,s.h)),slice(c(x0,s.w),c(x1,s.w))
+    def R(s,x0,y0,x1,y1): m=np.zeros_like(s.a); m[s._win(x0,y0,x1,y1)]=1; return m
     def rect(s,x0,y0,x1,y1,ramp,l=.72,r=.55):
-        s.fill(s.R(x0,y0,x1,y1),ramp,l+(r-l)*(s.X-x0)/max(1,x1-x0))
+        w=s._win(x0,y0,x1,y1)
+        if w[0].stop<=w[0].start or w[1].stop<=w[1].start: return
+        X=s.X[w]; s._put(w,np.ones(X.shape,bool),ramp,l+(r-l)*(X-x0)/max(1,x1-x0),.9)
     def P(s,pts):
         im=Image.new('1',(s.w,s.h)); ImageDraw.Draw(im).polygon([tuple(p) for p in pts],fill=1); return np.array(im)
     def poly(s,pts,ramp,l=.72,r=.45):
