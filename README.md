@@ -1,6 +1,6 @@
 # Bayon Run
 
-An 80s-style arcade racer set in a snowbound Iași, Romania. You drive a chibi 2021 Hyundai Bayon with monster wheels, a sledge on the roof and a scarf out of the window.
+An 80s-style arcade racer set in a snowbound Iași, Romania. Pick one of six chibi cars with monster wheels, from a 2021 Hyundai Bayon to a wind-up VW Polo, each with its own special ability.
 
 ![Bayon Run](assets/screenshot.png)
 
@@ -16,10 +16,24 @@ It runs in any modern browser, on desktop or phone. There is nothing to install 
 | Accelerate | ↑ or W | A or RT | automatic |
 | Brake | ↓ or S | B or LT | BRAKE |
 | Drift | Space, held while steering | X or RB | DRIFT |
+| Special ability | X or F | LB | POWER |
 | Shift gear (manual only) | Left Shift or E | Y | |
 | Pause / sound / scanlines | P / M / C | Start | ♪ |
 
 **Drifting:** hold a direction and Space above about 125 km/h. Steer into the slide to widen it, or against it to straighten up. The spray turns blue, orange, then pink; let go to turn that charge into a turbo. Drifts only charge properly in bends that go your way. Blue ice has very little grip.
+
+## The cars
+
+| Car | Special ability |
+|---|---|
+| Hyundai Bayon | Turbo Sledge: four seconds of rocket boost |
+| Audi A4 | Quattro: more pull, and ice or deep snow won't stop you |
+| Skoda Superb | Official Convoy: blue lights, and traffic pulls over |
+| BMW 3 Series F30 | King of Drift: drifts charge twice as fast for double points |
+| VW Passat TDI | Diesel Tank: plough straight through traffic and scenery |
+| VW Polo | Toy Car: shrink and squeeze through any gap |
+
+The meter above the speedometer shows when the ability is ready. It refills with time, and faster with charged drifts and close shaves.
 
 ## The route
 
@@ -46,7 +60,7 @@ node tools/simtest.mjs   # a bot drives all 16 routes
 
 ### Adding a car
 
-Copy `tools/cars/bayon.py`, change `META` (id, name, top speed, acceleration, grip, drift) and the shapes in `build()`, then run `python tools/gen_cars.py`. The game finds the new car by itself and shows a car select screen as soon as there is more than one.
+Copy one of the files in `tools/cars/`, change `META` (id, name, top speed, acceleration, grip, drift, ability) and the shapes in `build()`, then run `python tools/gen_cars.py`. The game finds the new car by itself. Abilities are listed in `js/data.js`, and `node tools/cartest.mjs` tests every car with and without its ability.
 
 ## Credits
 

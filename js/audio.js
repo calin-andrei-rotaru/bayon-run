@@ -49,6 +49,7 @@ export class Sound{
   sfx(n,d){const c=this.c;if(!c)return;const t=c.currentTime,F=this.fx,q=(a,s,g=.16,ty='square')=>a.forEach((m,i)=>m&&this.tone(N(m),t+i*s,s*1.6,ty,g));
     ({beep:()=>this.tone(520,t,.25,'square',.22),go:()=>this.tone(1040,t,.7,'square',.25),tick:()=>this.tone(880,t,.08,'square',.16),shift:()=>this.noise(t,.05,900,.3,'bandpass',F),drift:()=>this.noise(t,.25,1800,.25,'bandpass',F),
      tier:()=>q([72+d*5,79+d*5],.06),boost:()=>{this.tone(180,t,.6,'sawtooth',.22,F,1200);this.noise(t,.7,900,.35,'bandpass',F);q([72,76,79,84].slice(0,1+(d?.[0]||1)),.07)},near:()=>q([88,93],.05,.12),
+     power:()=>{this.tone(110,t,.9,'sawtooth',.25,F,1500);q([60,67,72,79,84,91],.06,.2)},powerready:()=>q([84,91],.07,.12,'triangle'),powerend:()=>q([79,72,67],.07,.12,'triangle'),smash:()=>{this.noise(t,.35,420,.8,'lowpass',F);this.tone(160,t,.3,'square',.3,F,50)},
      bump:()=>{this.tone(120,t,.2,'sine',.7,F,45);this.noise(t,.15,500,.4,'lowpass',F)},crash:()=>{for(let i=0;i<4;i++)this.noise(t+i*.24,.4,700+i*200,.7-i*.14,'lowpass',F);this.tone(300,t,.5,'sawtooth',.25,F,50)},
      checkpoint:()=>q([79,84,88,91,88,91],.09,.2),landmark:()=>q([84,88],.09,.09,'triangle'),choose:()=>q([76,81],.08,.14),finish:()=>q([72,76,79,84,0,79,84,88],.13,.22),over:()=>q([67,64,60,55,0,48],.22,.2,'triangle'),move:()=>q([79],.05,.14),ok:()=>q([79,84,91],.06,.16),honk:()=>{this.tone(330,t,.35,'square',.14);this.tone(415,t,.35,'square',.14)}}[n]||(()=>{}))()}
 }

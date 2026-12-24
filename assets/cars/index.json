@@ -1,12 +1,74 @@
 [
  {
   "id": "bayon",
-  "name": "BAYON 1.0 T-GDi",
+  "name": "HYUNDAI BAYON",
+  "short": "BAYON",
   "year": 2021,
   "order": 0,
   "topSpeed": 293,
   "accel": 1.0,
   "grip": 1.0,
-  "drift": 1.0
+  "drift": 1.0,
+  "ability": "turbo"
+ },
+ {
+  "id": "audi",
+  "name": "AUDI A4",
+  "short": "AUDI",
+  "year": 2009,
+  "order": 1,
+  "topSpeed": 291,
+  "accel": 1.0,
+  "grip": 1.15,
+  "drift": 0.92,
+  "ability": "quattro"
+ },
+ {
+  "id": "superb",
+  "name": "SKODA SUPERB",
+  "short": "SUPERB",
+  "year": 2010,
+  "order": 2,
+  "topSpeed": 293,
+  "accel": 0.97,
+  "grip": 1.05,
+  "drift": 0.95,
+  "ability": "vip"
+ },
+ {
+  "id": "bmw",
+  "name": "BMW 3 SERIES F30",
+  "short": "BMW",
+  "year": 2016,
+  "order": 3,
+  "topSpeed": 298,
+  "accel": 1.06,
+  "grip": 0.92,
+  "drift": 1.2,
+  "ability": "drift"
+ },
+ {
+  "id": "passat",
+  "name": "VW PASSAT TDI",
+  "short": "PASSAT",
+  "year": 2007,
+  "order": 4,
+  "topSpeed": 287,
+  "accel": 0.94,
+  "grip": 1.08,
+  "drift": 0.95,
+  "ability": "tank"
+ },
+ {
+  "id": "polo",
+  "name": "VW POLO",
+  "short": "POLO",
+  "year": 2008,
+  "order": 5,
+  "topSpeed": 288,
+  "accel": 1.1,
+  "grip": 1.12,
+  "drift": 1.05,
+  "ability": "mini"
  }
 ]

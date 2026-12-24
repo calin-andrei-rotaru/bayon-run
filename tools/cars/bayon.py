@@ -3,16 +3,8 @@ Drop another file like this one in tools/cars/ to add a car to the game."""
 import numpy as np
 from voxel import Model
 from vehicles import common, smooth
-META=dict(id='bayon',name='BAYON 1.0 T-GDi',year=2021,order=0,topSpeed=293,accel=1.0,grip=1.0,drift=1.0)
-FONT={'I':['1','1','1','1','1'],'S':['111','100','111','001','111'],'2':['111','001','111','100','111'],'1':['01','11','01','01','01'],'B':['110','101','110','101','110'],'Y':['101','101','111','010','010'],'N':['101','111','111','111','101'],'A':['010','101','111','101','101'],'O':['111','101','101','101','111']}
-def text(m,s,x0,ytop,px,mat,zmax,gap=1):
-    x=x0
-    for ch in s:
-        if ch==' ': x+=2*px; continue
-        for j,row in enumerate(FONT[ch]):
-            for i,b in enumerate(row):
-                if b=='1': m.paint(m.box(x+i*px,x+(i+1)*px,ytop-(j+1)*px,ytop-j*px,-.2,zmax),mat)
-        x+=(len(row)+gap)*px
+from carkit import plate, badge, word
+META=dict(id='bayon',name='HYUNDAI BAYON',short='BAYON',year=2021,order=0,topSpeed=293,accel=1.0,grip=1.0,drift=1.0,ability='turbo')
 def build(phase=0):
     m=Model(2.7,2.75,3.9,44); common(m); x,y,z=m.x,m.y,m.z; ax=np.abs(x); z=z-.35; m.z=z
     m.mat('bod','20283a 3a465c 5c6c86 7e90aa a2b2c8 cad6e6'); m.mat('cla','0c0e16 181a24 282c38 3c4252'); m.mat('pia','06060c 0c0c16 1c1e2e 4c5470')
@@ -44,11 +36,11 @@ def build(phase=0):
     m.put((((x/.115)**2+((y-1.0)/.07)**2)<1)&(z<.10)&(z>.02),'chr'); m.paint((((x/.085)**2+((y-1.0)/.048)**2)<1)&(z<.1),'pia')
     for sx in (-.035,.035): m.paint((np.abs(x-sx-(y-1.0)*.35)<.013)&(np.abs(y-1.0)<.042)&(z<.1),'chr')
     m.paint((np.abs(y-1.0)<.012)&(ax<.04)&(z<.1),'chr')
-    text(m,'BAYON',-.25,.875,.0262,'blk',.2)
+    badge(m,word('BAYON'),{'#':'10121c'},0,.90)
     # bumper cladding, plate, reflectors, skid plate, cannon exhausts
     m.paint((y<.50),'cla'); m.paint((z<.5)&(y<.70)&(ax<.98),'cla')
-    m.put(m.box(-.31,.31,.47,.63,-.04,.05),'plt'); m.paint(m.box(-.31,-.265,.47,.63,-.05,.05),'scr'); text(m,'IS 21 BYN',-.25,.612,.0255,'blk',.04)
-    m.paint((z<.3)&(y>.55)&(y<.64)&(ax>.52)&(ax<.86),'red')
+    plate(m,.72)
+    m.paint((z<.3)&(y>.55)&(y<.64)&(ax>.56)&(ax<.86),'red')
     m.put((z>-.02)&(z<.3)&(y>.25)&(y<.37)&(ax<.52-(y-.25)*1.0),'chr')
     for sx in (-.66,.66): r2=(x-sx)**2+(y-.33)**2; m.put((r2<.115**2)&(z<.4)&(z>-.10),'chr'); m.put((r2<.075**2)&(z<.05),None); m.paint((r2<.10**2)&(z>.03)&(z<.1),'blk')
     # --- spoiler, rails, snow, skis, sledge -----------------------------------
@@ -63,7 +55,8 @@ def build(phase=0):
     for zz in (.4,1.4): m.put((np.abs(z-zz)<.03)&(np.abs(np.abs(x-.24)-.20)<.025)&(y>1.86)&(y<1.98),'wod')
     # --- nose ---------------------------------------------------------------------
     f=z>2.86; m.paint(f&(y>.42)&(y<.70)&(ax<.66),'pia'); m.paint(f&(np.abs(y-.86)<.02)&(ax<.80),'hed'); m.paint((z>2.72)&(y>.56)&(y<.80)&(ax>.58)&(ax<.97)&(y>.56+(.95-ax)*.35),'pia'); m.paint((z>2.72)&(y>.62)&(y<.75)&(ax>.68)&(ax<.90),'hed')
-    m.put(m.box(-.26,.26,.46,.58,3.2,3.29),'plt'); m.put((y>.27)&(y<.36)&(ax<.55)&(z>3.0)&(z<3.27),'chr')
+    m.put((y>.27)&(y<.36)&(ax<.55)&(z>3.0)&(z<3.27),'chr')
+    m.front()
     # --- monster wheels -------------------------------------------------------------
     for cz in (.62,2.55):
         q=(y-.44)**2+(z-cz)**2; m.put((q<.58**2)&(ax>.84)&(ax<1.03)&(y>.32),'cla'); m.put((q<.49**2)&(ax>.60),None)

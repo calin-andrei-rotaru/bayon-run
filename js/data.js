@@ -34,6 +34,14 @@ export const STAGES=[
   {n:'MALL MOLDOVA',bg:'mall',sky:'blocks',th:'noapte',len:3000,k:4.4,h:34,lm:[['mall',1,.07],['mall',-1,.62]],near:['lamp','light','xmas','stop'],far:['bloc0','bloc1','bloc2'],ice:2,cars:17,end:'YOU FOUND A PARKING SPOT ON CHRISTMAS EVE. LEGENDARY.'},
   {n:'BUCIUM',bg:'plopi',sky:'woods',th:'apus',len:3000,k:4.8,h:74,lm:[['plopi',-1,.07],['plopi',1,.62]],near:['tree0','fir0','poplar'],far:['house0','house2','fir1'],ice:1,cars:12,end:'THE WINE HILLS! THE BAYON STAYS HERE TONIGHT. SO DO YOU.'}],
 ];
+// one special ability per car: secs active, fill seconds to recharge
+export const ABILITIES={
+ turbo:{n:'TURBO SLEDGE',d:'FOUR SECONDS OF ROCKET BOOST',c:'#ff9030',secs:4,fill:20},
+ quattro:{n:'QUATTRO',d:'MORE PULL, AND ICE OR DEEP SNOW WON\'T STOP YOU',c:'#40e0ff',secs:8,fill:22},
+ vip:{n:'OFFICIAL CONVOY',d:'BLUE LIGHTS: TRAFFIC PULLS OVER',c:'#5090ff',secs:9,fill:22},
+ drift:{n:'KING OF DRIFT',d:'DRIFTS CHARGE TWICE AS FAST, DOUBLE POINTS',c:'#ff50d0',secs:10,fill:20},
+ tank:{n:'DIESEL TANK',d:'PLOUGH STRAIGHT THROUGH EVERYTHING',c:'#ffc030',secs:7,fill:24},
+ mini:{n:'TOY CAR',d:'SHRINK AND SQUEEZE THROUGH ANY GAP',c:'#ffe860',secs:9,fill:20}};
 export const BOARDS=['b_covrigi','b_ceai','b_fm','b_cat','b_iasi','b_drift','b_tei','b_copou'];
 export const TRAFFIC={dacia_w:[.215,5600],dacia_b:[.215,6200],dacia_g:[.215,5200],dacia_o:[.215,6800],hatch:[.2,5000],truck:[.31,4600],tram:[.3,4200],bus:[.31,4800],sleigh:[.19,2400]};
 export const SONGS=['TEI ÎN FLOARE','COPOU BREEZE','ULTIMUL TRAMVAI'];
