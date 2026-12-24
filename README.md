@@ -2,7 +2,7 @@
 
 An 80s-style arcade racer set in a snowbound Iași, Romania. Pick one of six chibi cars with monster wheels, from a 2021 Hyundai Bayon to a wind-up VW Polo, each with its own special ability.
 
-![Bayon Run](assets/screenshot.png)
+[![A Hyundai Bayon drifting through snowy Bucium at sunset](gifs/bayon-run-drift.gif)](https://bayon-run.vercel.app/)
 
 **[Play it now](https://bayon-run.vercel.app/)**
 
