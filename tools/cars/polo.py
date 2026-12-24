@@ -8,7 +8,7 @@ def build(phase=0):
     m.paint((ax>.80)&(np.abs(y-.66)<.035)&(z>.9)&(z<2.2),'pia'); m.paint((z<.4)&(np.abs(y-.62)<.03)&(ax>.50),'pia')                 # rubber strips
     a=(ax>.56)&(y>.76)&(y<1.12); lamps(m,rear,a,((ax-.72)**2+(y-1.02)**2<.075**2)|((ax-.72)**2+(y-.86)**2<.075**2))
     m.paint(rear&((ax-.72)**2+(y-.86)**2<.034**2),'wht'); m.paint(rear&((ax-.72)**2+(y-1.02)**2<.03**2),'amb')
-    badge(m,VW,VWP,0,1.13); badge(m,word('POLO'),{'#':'f0f4fc'},-.27,.90); plate(m,.72); m.paint((z<.3)&(y<.36)&(ax<.7),'pia'); pipes(m,(-.52,),.06)
+    badge(m,VW,VWP,0,1.13); badge(m,word('POLO'),{'#':'f0f4fc'},-.27,.90); plate(m,.72,text='NT 98 ARH'); m.paint((z<.3)&(y<.36)&(ax<.7),'pia'); pipes(m,(-.52,),.06)
     f=z>2.85; m.paint(f&(y>.66)&(y<.86)&(ax<.42),'pia'); m.decal(VW,VWP,0,.88,TAIL,2.8,3.4,base='pia',flip=True)
     for s in (-.68,.68): m.paint((z>2.7)&((x-s)**2+(y-.72)**2<.11**2),'hed')
     wheels(m,phase,7); mirrors(m,'pia')

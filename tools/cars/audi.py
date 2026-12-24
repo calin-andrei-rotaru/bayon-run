@@ -7,8 +7,8 @@ def build(phase=0):
     m.mat('g1','90101c d0202c f85048'); m.mat('g2','0c5c38 18945c 40d090'); m.mat('g3','183c98 2c60d8 70a0ff'); m.mat('gld','a87010 f0b820 fff090')
     m.put((y>1.03)&(y<1.09)&(z>.04)&(z<.16)&(ax<.72),'bod')                                    # boot lip
     lamps(m,rear,(ax>.44)&(y>.76)&(y<.99)&(y>.76+(.62-ax)*.55),(np.abs(y-.80)<.022)|((ax>.86)&(y<.95))|((np.abs(y-.93)<.03)&(ax>.60)))
-    badge(m,RINGS,{'#':'ffffff'},0,.955); badge(m,word('A4'),{'#':'ffffff'},-.34,.955)
-    m.paint((z<.4)&(y<.40)&(ax<.72),'pia'); plate(m,.785); pipes(m,(-.62,.62))
+    badge(m,RINGS,{'#':'ffffff'},0,.935,deep=.10); badge(m,word('A4'),{'#':'ffffff'},-.34,.935,deep=.10)
+    m.paint((z<.4)&(y<.40)&(ax<.72),'pia'); plate(m,.785,text='VS 99 FAA'); pipes(m,(-.62,.62))
     f=z>2.9; m.paint(f&(y>.34)&(y<.90)&(ax<.40),'pia'); m.paint(f&(y>.34)&(y<.92)&(np.abs(ax-.41)<.03),'chr'); m.decal(RINGS,{'#':'ffffff'},0,.84,TAIL,2.9,3.4,base='pia',flip=True)
     wheels(m,phase,5); mirrors(m)
     for sx in (-.50,.50): m.put((np.abs(x-sx)<.03)&(y>R-.05)&(y<R+.08)&(z>1.0)&(z<1.9),'chr')

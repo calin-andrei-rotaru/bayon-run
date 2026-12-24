@@ -8,7 +8,7 @@ def build(phase=0):
     m.paint((ax>.86)&(np.abs(y-.60)<.022)&(z>.9)&(z<2.2),'chr')
     a=(ax>.56)&(y>.70)&(y<1.0); lamps(m,rear,a,(ax>.84)|(np.abs(y-.96)<.03)|(np.abs(y-.74)<.03)); m.paint(rear&a&(np.abs(y-.85)<.035)&(ax<.78),'wht')   # C lamps
     m.paint(rear&(np.abs(y-.585)<.016)&(ax<.86),'chr')
-    badge(m,SKODA,SKODAP,0,1.01); badge(m,word('SUPERB'),{'#':'e8ecf8'},0,.545); plate(m,.81)
+    badge(m,SKODA,SKODAP,0,1.01); badge(m,word('SUPERB'),{'#':'e8ecf8'},0,.545); plate(m,.81,text='IS 98 STA')
     m.paint((z<.3)&(y<.38)&(ax<.7),'pia'); pipes(m,(-.60,-.42),.07)
     f=z>2.9; m.paint(f&(y>.60)&(y<.88)&(ax<.46),'pia'); m.paint(f&(np.abs(y-.89)<.022)&(ax<.48),'chr'); m.decal(SKODA,SKODAP,0,.94,TAIL,2.8,3.4,base='pia',flip=True)
     wheels(m,phase,9,'rim'); mirrors(m)

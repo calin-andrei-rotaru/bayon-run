@@ -3,7 +3,7 @@ import numpy as np
 from voxel import Model
 from vehicles import common, smooth
 PLATE='IS 99 MVC'; TAIL=.35      # TAIL: the rear bumper sits this far into the voxel grid
-FONT={k:v.split() for k,v in {'A':'.#. #.# ### #.# #.#','B':'##. #.# ##. #.# ##.','C':'### #.. #.. #.. ###','E':'### #.. ##. #.. ###','I':'# # # # #','L':'#.. #.. #.. #.. ###','M':'#...# ##.## #.#.# #...# #...#',
+FONT={k:v.split() for k,v in {'A':'.#. #.# ### #.# #.#','B':'##. #.# ##. #.# ##.','C':'### #.. #.. #.. ###','E':'### #.. ##. #.. ###','F':'### #.. ##. #.. #..','H':'#.# #.# ### #.# #.#','K':'#.# #.# ##. #.# #.#','8':'### #.# ### #.# ###','I':'# # # # #','L':'#.. #.. #.. #.. ###','M':'#...# ##.## #.#.# #...# #...#',
  'N':'#..# ##.# #.## #..# #..#','O':'### #.# #.# #.# ###','P':'### #.# ### #.. #..','R':'##. #.# ##. #.# #.#','S':'### #.. ### ..# ###','T':'### .#. .#. .#. .#.','U':'#.# #.# #.# #.# ###','V':'#.# #.# #.# #.# .#.','Y':'#.# #.# .#. .#. .#.',
  '0':'### #.# #.# #.# ###','2':'### ..# ### #.. ###','3':'### ..# ### ..# ###','4':'#.# #.# ### ..# ..#','9':'### #.# ### ..# ###'}.items()}
 def word(t,gap=1,space=2):
@@ -11,8 +11,8 @@ def word(t,gap=1,space=2):
     for i,ch in enumerate(t):
         g=['.'*space]*5 if ch==' ' else [r+('.'*gap if i<len(t)-1 else '') for r in FONT[ch]]; rows=[a+b for a,b in zip(rows,g)]
     return rows
-def plate(m,ytop,plane=TAIL,z0=-.04,z1=.09,front=3.2):
-    t=word(PLATE); w=len(t[0]); body=['w'*(w+3)]+['w'+r.replace('.','w')+'ww' for r in t]+['g'*(w+3)]
+def plate(m,ytop,plane=TAIL,z0=-.04,z1=.09,front=3.2,text=PLATE):
+    t=word(text); w=len(t[0]); body=['w'*(w+3)]+['w'+r.replace('.','w')+'ww' for r in t]+['g'*(w+3)]
     eu=['bbb','byb','bbb','bbb','byb','bbb','bbb']; rows=['k'*(w+8)]+['k'+e+b+'k' for e,b in zip(eu,body)]+['k'*(w+8)]
     pal={'#':'101018','w':'fcfcff','g':'c4c8d8','b':'1848c8','y':'ffe040','k':'14141c'}
     m.decal(rows,pal,0,ytop,plane,z0,z1); m.front=lambda:m.decal(rows,pal,0,.58,plane,front,front+.09,flip=True)
@@ -20,7 +20,7 @@ VW=['..ccccc..','.ccbbbcc.','cbcbcbcbc','cbbcbcbbc','ccbbcbbcc','cbcbcbcbc','.cb
 RINGS=['.###.###.###.###.','#...#...#...#...#','#...#...#...#...#','#...#...#...#...#','.###.###.###.###.']
 BMW=['..kkkkk..','.kbbkwwk.','kbbbkwwwk','kbbbkwwwk','kkkkkkkkk','kwwwkbbbk','kwwwkbbbk','.kwwkbbk.','..kkkkk..']; BMWP={'k':'e8ecf4','b':'2090f0','w':'ffffff'}; BMW=[r.replace('w','W') for r in BMW]; BMWP={'k':'101018','b':'30a0ff','W':'ffffff'}
 SKODA=['..ccccc..','.cgggggc.','cggwgwggc','cgwwwwwgc','cggwgwggc','cgggwgggc','.cgwggwc.','..ccccc..']; SKODAP={'c':'f0f4fc','g':'14502c','w':'b0f0b8'}
-def badge(m,rows,pal,xc,ytop,z1=.24,base='bod'): m.decal(rows,pal,xc,ytop,TAIL,-.2,z1,base=base)
+def badge(m,rows,pal,xc,ytop,z1=.24,base='bod',deep=0.): m.decal(rows,pal,xc,ytop,TAIL+deep,-.2,z1,base=base)
 def shell(kind,ramp,wide=1.,rim=None):
     """kind: sedan | wagon | hatch. Returns the model and handy masks."""
     m=Model(2.7,2.75,3.9,44); common(m); x,y,z=m.x,m.y,m.z; ax=np.abs(x); z=z-TAIL; m.z=z

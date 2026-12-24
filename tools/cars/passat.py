@@ -8,7 +8,7 @@ def build(phase=0):
     m.paint((ax>.86)&(np.abs(y-.62)<.018)&(z>.9)&(z<2.2),'chr')
     a=(ax>.52)&(y>.80)&(y<1.06); lamps(m,rear,a,(((ax-.80)**2+(y-.93)**2<.085**2)|((ax-.62)**2+(y-.93)**2<.065**2)))                                # round LED lamps
     for c,r in ((.80,.035),(.62,.025)): m.paint(rear&((ax-c)**2+(y-.93)**2<r**2),'wht')
-    badge(m,VW,VWP,0,1.14); badge(m,word('PASSAT'),{'#':'f0f4fc'},0,.925); plate(m,.78); m.paint(rear&(np.abs(y-.53)<.014)&(ax<.86),'chr')
+    badge(m,VW,VWP,0,1.14); badge(m,word('PASSAT'),{'#':'f0f4fc'},0,.925); plate(m,.78,text='NT 98 KPR'); m.paint(rear&(np.abs(y-.53)<.014)&(ax<.86),'chr')
     m.paint((z<.3)&(y<.38)&(ax<.7),'pia'); pipes(m,(-.62,-.44),.07)
     f=z>2.9; m.paint(f&(y>.40)&(y<.88)&(ax<.36),'pia'); m.paint(f&(y>.40)&(y<.90)&(np.abs(ax-.38)<.03),'chr'); m.decal(VW,VWP,0,.86,TAIL,2.9,3.4,base='pia',flip=True)
     wheels(m,phase,8); mirrors(m)

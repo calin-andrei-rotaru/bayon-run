@@ -7,7 +7,7 @@ def build(phase=0):
     m.mat('m1','1870b0 38a8f0 90d8ff'); m.mat('m2','101c60 2038a0 4060d8'); m.mat('m3','90101c e02030 ff6050'); m.mat('ant','4c2c14 84542c bc8850 e4bc84'); m.mat('nos','a01020 f02038 ff90a0',('brake','ff3040'))
     a=(ax>.46)&(y>.74)&(y<.99)&((y>.84)|(ax>.62)); lamps(m,rear,a,(np.abs(y-.875)<.024)|((np.abs(ax-.68)<.03)&(y<.875))|(ax>.88))                 # L lamps
     badge(m,BMW,BMWP,0,1.03); badge(m,word('320'),{'#':'e8ecf4'},.31,.70,.24)
-    m.paint((z<.35)&(y<.44)&(ax<.60),'pia'); plate(m,.79); pipes(m,(-.68,-.46,.46,.68),.095)
+    m.paint((z<.35)&(y<.44)&(ax<.60),'pia'); plate(m,.79,text='IS 99 CRR'); pipes(m,(-.68,-.46,.46,.68),.095)
     f=z>2.85
     for s in (-1,1): q=((x-s*.19)/.17)**4+((y-.74)/.14)**4; m.paint(f&(q<1.0),'chr'); m.paint(f&(q<.72),'pia')
     m.decal(BMW,BMWP,0,1.0,TAIL,2.7,3.4,base='bod',flip=True)
