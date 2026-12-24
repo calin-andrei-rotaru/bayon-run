@@ -1,0 +1,12 @@
+[
+ {
+  "id": "bayon",
+  "name": "BAYON 1.0 T-GDi",
+  "year": 2021,
+  "order": 0,
+  "topSpeed": 293,
+  "accel": 1.0,
+  "grip": 1.0,
+  "drift": 1.0
+ }
+]
