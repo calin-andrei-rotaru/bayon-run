@@ -3,12 +3,12 @@ import {Game} from './sim.js';
 import {Sound} from './audio.js';
 import {SONGS,STAGES,THEMES,ABILITIES,LANDMARKS} from './data.js';
 const $=s=>document.querySelector(s),cv=$('#game'),snd=new Sound(),store={get(k,d){try{return JSON.parse(localStorage.getItem('bayonrun.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('bayonrun.'+k,JSON.stringify(v))}catch{}}};
-const inp={left:0,right:0,gas:0,brake:0,drift:0,axis:0,shift:0,power:0};let A,R,G,mode='title',demo,t=0,song=store.get('song',0),carI=0,pick=store.get('car','bayon'),best=store.get('best',0),manual=store.get('manual',false),touch=false,fire=[],newBest=false,want=0;
+const inp={left:0,right:0,gas:0,brake:0,drift:0,axis:0,shift:0,power:0};let A,R,G,mode='title',demo,t=0,song=store.get('song',0),carI=0,pick=store.get('car','bayon'),best=store.get('best',0),manual=store.get('manual',false),touch=false,fire=[],newBest=false,want=0,menuAt=0;
 const KEYS={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',Space:'drift',ShiftRight:'drift'};
 const ok=()=>{snd.start();
-  if(mode==='title'){snd.sfx('ok');mode=A.cars.length>1?'car':'radio';t=0;if(mode==='radio')snd.play(song)}
-  else if(mode==='car'){if(t<.2)return;snd.sfx('ok');mode='radio';t=0;snd.play(song)}
-  else if(mode==='radio'){if(t<.25)return;snd.sfx('ok');begin()}
+  if(mode==='title'){snd.sfx('ok');mode=A.cars.length>1?'car':'radio';t=0;menuAt=performance.now();if(mode==='radio')snd.play(song)}
+  else if(mode==='car'){if(performance.now()-menuAt<200)return;snd.sfx('ok');mode='radio';t=0;menuAt=performance.now();snd.play(song)}
+  else if(mode==='radio'){if(performance.now()-menuAt<250)return;snd.sfx('ok');begin()}
   else if(mode==='pause'){mode='race';snd.play(song)}
   else if(mode==='end'&&t>1.6){mode='title';t=0;snd.stop();newDemo()}};
 const nav=d=>{if(mode==='radio'){song=(song+d+SONGS.length)%SONGS.length;store.set('song',song);snd.play(song);snd.sfx('move')}else if(mode==='car'){carI=(carI+d+A.cars.length)%A.cars.length;R.setCar(A.cars[carI].id);store.set('car',A.cars[carI].id);t=0;snd.sfx('move')}};
